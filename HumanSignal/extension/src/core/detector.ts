@@ -1,4 +1,5 @@
 import type { CommentRecord, DetectionResult, DetectionSignal, SignalStrength } from "./types";
+import { COMPACT_PATTERN_PACK, createWordMatcher } from "./pattern-pack";
 
 export const MAX_COMMENTS = 250;
 export const MAX_COMMENT_LENGTH = 2_000;
@@ -8,16 +9,12 @@ export const NEAR_DUPLICATE_THRESHOLD = 0.85;
 
 const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/gu;
 const EMOJI_GRAPHEME = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u20E3]/u;
-const PROMOTIONAL_LANGUAGE = /\b(giveaway|free gift|investment opportunity|telegram|whatsapp|claim now|visit my channel|dm me|limited offer|earn money|airdrop)\b/i;
-const CONFUSABLES: Record<string, string> = {
-  "а":"a", "е":"e", "о":"o", "р":"p", "с":"c", "х":"x", "і":"i", "ј":"j",
-  "ѕ":"s", "һ":"h", "у":"y", "к":"k", "м":"m", "т":"t",
-  "А":"A", "В":"B", "Е":"E", "К":"K", "М":"M", "Н":"H", "О":"O", "Р":"P", "С":"C", "Т":"T", "Х":"X"
-};
-const CONFUSABLE_CHARS = /[аепсхіјѕһукмтАВЕКМНОРСТХ]/gu;
-const FINANCIAL_CONTEXT = /\b(crypto|cryptocurrency|coin|token|ticker|trading|trade|invest|investment|profit|profits|wallet|presale|airdrop|stock|forex|market signal)\b/i;
-const CAMPAIGN_ACTION = /\b(buy|invest|join|contact|dm|message|text|send|claim|reach|ping|follow|check|visit)\b/i;
-const TICKER_PATTERN = /\${1,2}[A-Z]{2,8}\d{1,8}[A-Z]?|\b[A-Z]{2,8}\d{1,8}[A-Z]?\b/u;
+const PROMOTIONAL_LANGUAGE = createWordMatcher(COMPACT_PATTERN_PACK.promotionalPhrases);
+const CONFUSABLES: Readonly<Record<string, string>> = COMPACT_PATTERN_PACK.confusables;
+const CONFUSABLE_CHARS = new RegExp("[" + Object.keys(CONFUSABLES).join("") + "]", "gu");
+const FINANCIAL_CONTEXT = createWordMatcher(COMPACT_PATTERN_PACK.financialTerms);
+const CAMPAIGN_ACTION = createWordMatcher(COMPACT_PATTERN_PACK.actionTerms);
+const TICKER_PATTERN = /\2[A-Z]{2,8}\d{1,8}[A-Z]?|\b[A-Z]{2,8}\d{1,8}[A-Z]?\b/u;
 
 export function normalizeForMatch(text: string): string {
   return text.normalize("NFKC")
@@ -80,7 +77,7 @@ function detectCampaign(text: string): { key: string; explanation: string } | nu
   const compact = folded.replace(/[^\p{L}\p{N}]+/gu, "");
   const action = folded.match(CAMPAIGN_ACTION)?.[0]?.toLowerCase();
   if (!action) return null;
-  const contact = compact.includes("whatsapp") ? "whatsapp" : compact.includes("telegram") ? "telegram" : "";
+  const contact = COMPACT_PATTERN_PACK.contactMethods.find((method) => compact.includes(method)) ?? "";
   const ticker = original.match(TICKER_PATTERN)?.[0]?.toUpperCase() ?? "";
   const financial = FINANCIAL_CONTEXT.test(folded);
   if (contact) {
