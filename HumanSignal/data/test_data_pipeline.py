@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_dataset import clean_content, fnv1a, reviewed_record, select_review_queue
+from build_dataset import build, clean_content, fnv1a, reviewed_record, select_review_queue
 from evaluate_predictions import evaluate, metrics
 from merge_reviewers import cohen_kappa, merge_exports
 from prepare_adjudication_queue import prepare_queue
@@ -160,6 +160,78 @@ class DataPipelineTests(unittest.TestCase):
             self.assertEqual(rows[0]["final_label"], "Unsure")
             self.assertEqual(rows[0]["reviewer_a_label"], "Spam")
             self.assertEqual(rows[0]["reviewer_b_label"], "Benign")
+
+ 
+    def test_evaluator_excludes_safety_withheld_rows(self):
+        records = [
+            {"id":"safe","evaluation_role":"test","review_label":"Spam",
+             "source_group":"VideoA","scoring_eligible":True},
+            {"id":"withheld","evaluation_role":"test","review_label":"Spam",
+             "source_group":"VideoA","scoring_eligible":False},
+        ]
+        result = evaluate(records, {"safe":"Spam"}, "test")
+        self.assertEqual(result["overall"]["n"], 1)
+        with self.assertRaisesRegex(ValueError, "extra"):
+            evaluate(records, {"safe":"Spam","withheld":"Spam"}, "test")
+
+    def test_builder_generates_a_small_repeatable_fixture(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "source"
+            output = root / "output"
+            source.mkdir()
+            headers = [
+                "row_id", "comment_id", "video", "split", "content",
+                "label_original", "review", "corrected"
+            ]
+            train_rows = []
+            for video in ("Psy", "KatyPerry"):
+                for label in ("0", "1"):
+                    for index in range(30):
+                        train_rows.append({
+                            "row_id": f"{video}:{label}{index:02d}",
+                            "comment_id": "not-copied",
+                            "video": video,
+                            "split": "train",
+                            "content": "A synthetic review queue example.",
+                            "label_original": label,
+                            "review": "",
+                            "corrected": "false",
+                        })
+            validation_rows = [{
+                "row_id":"Shakira:001","comment_id":"not-copied",
+                "video":"Shakira","split":"dev","content":"Synthetic reviewed example.",
+                "label_original":"1","review":"scam","corrected":"false",
+            }]
+            test_rows = [{
+                "row_id":"LMFAO:001","comment_id":"not-copied",
+                "video":"LMFAO","split":"test","content":"A benign synthetic example.",
+                "label_original":"0","review":"not_spam","corrected":"false",
+            }]
+            for filename, rows in (
+                ("train.csv", train_rows),
+                ("validation.csv", validation_rows),
+                ("test.csv", test_rows),
+            ):
+                with (source / filename).open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.DictWriter(handle, fieldnames=headers)
+                    writer.writeheader()
+                    writer.writerows(rows)
+
+            result = build(source, output)
+            self.assertEqual(result["source_rows"], 122)
+            self.assertEqual(result["reviewed_rows"], 2)
+            self.assertEqual(result["queue_rows"], 120)
+            manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["audit_method"]["reviewer_count"], 1)
+            self.assertEqual(manifest["scoring"]["eligible_rows"], 2)
+            built = [
+                json.loads(line)
+                for line in (output / "reviewed_comments.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual([row["review_label"] for row in built], ["Spam", "Benign"])
+            self.assertTrue(all(row["scoring_eligible"] for row in built))
+            self.assertFalse(any("comment_id" in row for row in built))
 
     def test_committed_dataset_and_queue_validate(self):
         summary = validate(Path(__file__).parent)
