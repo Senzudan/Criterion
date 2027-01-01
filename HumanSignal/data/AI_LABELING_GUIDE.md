@@ -11,7 +11,7 @@ These labels are a single-model research aid. They are not human annotations, in
 | Label | Use when |
 |---|---|
 | **Spam** | The comment clearly makes an unsolicited, unrelated promotion or solicitation: channel growth, off-platform follows, unrelated app or product promotion, referral-style financial offers, or engagement bait. |
-| **Benign** | The comment is ordinary on-topic discussion, criticism, a joke, a fan reaction, a relevant link, or a relevant fan/community announcement. |
+| **Benign** | The comment is not spam: ordinary on-topic discussion, criticism, a joke, a fan reaction, a relevant link, or a relevant fan/community announcement. This is a spam label only; it does not endorse the comment's tone, accuracy or quality. |
 | **Unsure** | The text does not establish intent or destination. Use it for bare links, ambiguous fundraising requests, unclear fragments, or claims that cannot be verified from the comment alone. |
 
 Do not infer bot identity, automation, account ownership, author intent beyond the visible comment, or whether a person or model wrote it.
