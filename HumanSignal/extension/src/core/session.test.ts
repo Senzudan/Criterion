@@ -37,6 +37,14 @@ describe("SessionDuplicateIndex", () => {
     expect(index.observe("d", "A sufficiently long repeated phrase for test two.")?.count).toBe(2);
   });
 
+  it("does not merge identical text with different external link hosts", () => {
+    const index = new SessionDuplicateIndex();
+    const text = "A sufficiently long comment containing the exact same wording and a link.";
+    expect(index.observe("one", text, "first.example")).toBeNull();
+    expect(index.observe("two", text, "second.example")).toBeNull();
+    expect(index.observe("three", text, "first.example")?.count).toBe(2);
+  });
+
   it("clears session state", () => {
     const index = new SessionDuplicateIndex();
     const text = "A sufficiently long repeated phrase for test one.";

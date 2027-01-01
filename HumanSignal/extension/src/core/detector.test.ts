@@ -13,9 +13,9 @@ function first(results: DetectionResult[]): DetectionResult {
 }
 
 const nearCopies = [
-  "This camera review compares real world performance across daylight indoor evening scenes and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization and microphone clarity during extended recording sessions. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
-  "This camera review compares real world performance across sunlight indoor evening scenes and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization and microphone clarity during extended recording sessions. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
-  "This camera review compares real world performance across overcast indoor evening scenes and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization and microphone clarity during extended recording sessions. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
+  "This camera review compares real world performance across daylight and indoor conditions and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization microphone clarity motion handling low light performance portrait separation exposure consistency dynamic range video sharpness frame pacing autofocus transitions skin tones white balance rolling shutter storage usage and sustained recording limits. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
+  "This camera review compares real world performance across sunlight and indoor conditions and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization microphone clarity motion handling low light performance portrait separation exposure consistency dynamic range video sharpness frame pacing autofocus transitions skin tones white balance rolling shutter storage usage and sustained recording limits. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
+  "This camera review compares real world performance across overcast and indoor conditions and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization microphone clarity motion handling low light performance portrait separation exposure consistency dynamic range video sharpness frame pacing autofocus transitions skin tones white balance rolling shutter storage usage and sustained recording limits. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
 ];
 
 describe("Criterion detector", () => {
@@ -54,8 +54,12 @@ describe("Criterion detector", () => {
     expect(cluster.signals.some((signal) => signal.kind === "emoji-style" && signal.strength === "weak")).toBe(true);
   });
 
-  it("detects a repeated emoji sequence across at least three comments", () => {
-    const messages = ["🔥🔥🔥🚀🚀🚀", "🔥🔥🔥🚀🚀🚀", "🔥🔥🔥🚀🚀🚀"];
+  it("detects a repeated emoji sequence inside longer comments", () => {
+    const messages = [
+      "That was an excellent explanation 🔥🔥🔥🚀🚀🚀 thanks for sharing the full test.",
+      "I enjoyed the examples 🔥🔥🔥🚀🚀🚀 and the details were useful.",
+      "This was clear 🔥🔥🔥🚀🚀🚀 and helpful for beginners.",
+    ];
     const results = analyzeComments(messages.map((text, index) => comment(String(index), text)));
     expect(first(results).signals.some((signal) => signal.kind === "emoji-pattern" && signal.strength === "moderate")).toBe(true);
   });

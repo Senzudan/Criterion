@@ -46,11 +46,6 @@ function emojiParts(text: string): string[] {
   return graphemes(text).filter((part) => EMOJI_GRAPHEME.test(part));
 }
 
-function emojiShare(text: string, emojiCount: number): number {
-  const nonWhitespace = graphemes(text).filter((part) => !/^\s+$/u.test(part)).length;
-  return emojiCount / Math.max(1, nonWhitespace);
-}
-
 function shingles(tokens: string[]): Set<string> {
   const values = new Set<string>();
   for (let index = 0; index <= tokens.length - 3; index++) {
@@ -136,7 +131,7 @@ export function analyzeComments(input: CommentRecord[]): DetectionResult[] {
       strength: exactStrength(count),
       groupId: "exact-" + stableHash(fingerprint),
       evidence: { code: "exact-text-count", count },
-      explanation: "The same normalized wording appears in " + count + " currently loaded comments. The first rendered copy stays visible.",
+      explanation: "The same normalized wording and external link hosts appear in " + count + " currently loaded comments. The first rendered copy stays visible.",
     });
   }
 
@@ -153,7 +148,7 @@ export function analyzeComments(input: CommentRecord[]): DetectionResult[] {
       explanation: emojis.length + " emoji grapheme(s) are present. This is a style cue only, not evidence of spam or AI authorship.",
     });
 
-    if (emojis.length >= 3 && emojiShare(item.text, emojis.length) >= 0.20) {
+    if (emojis.length >= 3) {
       const signature = emojis.join("");
       const group = emojiGroups.get(signature) ?? [];
       group.push(index);

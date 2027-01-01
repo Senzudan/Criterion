@@ -1,6 +1,13 @@
 from humansignal.detector import analyze, normalize
 
 
+NEAR_COPIES = [
+    "This camera review compares real world performance across daylight and indoor conditions and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization microphone clarity motion handling low light performance portrait separation exposure consistency dynamic range video sharpness frame pacing autofocus transitions skin tones white balance rolling shutter storage usage and sustained recording limits. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
+    "This camera review compares real world performance across sunlight and indoor conditions and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization microphone clarity motion handling low light performance portrait separation exposure consistency dynamic range video sharpness frame pacing autofocus transitions skin tones white balance rolling shutter storage usage and sustained recording limits. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
+    "This camera review compares real world performance across overcast and indoor conditions and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization microphone clarity motion handling low light performance portrait separation exposure consistency dynamic range video sharpness frame pacing autofocus transitions skin tones white balance rolling shutter storage usage and sustained recording limits. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
+]
+
+
 def test_exact_repeat_pair_is_weak_and_keeps_first_copy():
     text = "This is a sufficiently long repeated comment."
     results = analyze([("a", text), ("b", text)])
@@ -27,18 +34,23 @@ def test_zero_width_and_character_runs_normalize():
     assert normalize("He\u200Blllllllo!!!!!") == "Helllo!!!"
 
 
-def test_emoji_comment_gets_weak_cue_but_not_automation_verdict():
+def test_emoji_comment_gets_weak_cue():
     result = analyze([("a", "I loved this so much 😂😂😂✨✨")])[0]
     signal = next(signal for signal in result.signals if signal.code == "emoji-style")
     assert signal.strength == "weak"
 
 
-def test_repeated_emoji_sequence_across_three_comments_is_moderate():
-    results = analyze([(str(i), "🔥🔥🔥🚀🚀🚀") for i in range(3)])
+def test_repeated_emoji_sequence_inside_longer_comments_is_moderate():
+    texts = [
+        "That was an excellent explanation 🔥🔥🔥🚀🚀🚀 thanks for sharing the full test.",
+        "I enjoyed the examples 🔥🔥🔥🚀🚀🚀 and the details were useful.",
+        "This was clear 🔥🔥🔥🚀🚀🚀 and helpful for beginners.",
+    ]
+    results = analyze([(str(i), text) for i, text in enumerate(texts)])
     assert any(s.code == "emoji-pattern" and s.strength == "moderate" for s in results[0].signals)
 
 
-def test_single_emoji_is_only_a_style_cue():
+def test_single_emoji_is_only_a_weak_style_cue():
     result = analyze([("a", "Great work 😊")])[0]
     assert result.signals[0].code == "emoji-style"
     assert result.signals[0].strength == "weak"
@@ -64,12 +76,7 @@ def test_repeated_promotional_phrase_and_host_is_strong():
 
 
 def test_near_duplicate_group_of_three_is_moderate_not_strong():
-    texts = [
-        "The camera quality was excellent and the battery lasted throughout the entire test today.",
-        "The camera quality was excellent and the battery lasted throughout this entire test today.",
-        "The camera quality was excellent and the battery lasted throughout the complete test today.",
-    ]
-    results = analyze([(str(i), text) for i, text in enumerate(texts)])
+    results = analyze([(str(i), text) for i, text in enumerate(NEAR_COPIES)])
     assert any(s.code == "near-repeat" and s.strength == "moderate" for s in results[0].signals)
     assert all(s.strength != "strong" for row in results for s in row.signals if s.code == "near-repeat")
 
