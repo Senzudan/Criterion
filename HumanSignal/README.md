@@ -45,9 +45,9 @@ Load extension/.output/chrome-mv3 as an unpacked extension in Chrome. Live YouTu
 
 Open the repository's static portal and choose Research → Open local annotation workbench. It reads a local rights-cleared CSV in the current browser tab, supports Spam / Benign / Unsure labels and exports labelled rows only when requested. No comment body is uploaded or auto-saved. The workbench ignores extra author-related CSV columns and exports the text as Base64 for spreadsheet safety.
 
-## Compact dataset
+## Dataset and labelling
 
-The extension bundles only a versioned pattern vocabulary capped at 2 KiB serialized. The 32-row, 8 KiB-capped synthetic evaluation fixture lives outside the extension build; it contains no real comments or author metadata and is not a benchmark or training corpus. See evaluation/README.md.
+The extension bundles only its versioned pattern vocabulary capped at 2 KiB serialized. Outside the extension, HumanSignal/data contains a compact 866-row single-reviewer historical audit reference and a 120-row label-hidden second-review queue. The data folder is not loaded at runtime. See data/README.md and docs/LABELING_GUIDE.md. The 32-row synthetic fixture remains in evaluation/ and is not training data.
 
 ## Research baseline
 
@@ -60,7 +60,8 @@ Do not run the supplied YouTube API collector or train on API-derived comments/m
 - extension/ — WXT, React and TypeScript browser extension.
 - engine/ — Python reference detector.
 - research/ — offline classifier, dataset source inventory and labelling guide; no raw comments.
-- evaluation/ — synthetic fixtures only, not a representative benchmark.
+- data/ — minimised historical audit reference, second-review queue, validation and evaluation utilities.
+- evaluation/ — small synthetic regression fixtures, not a representative benchmark.
 - docs/ — product, privacy, threat model, roadmap and release gates.
 
 ## Non-negotiable rules

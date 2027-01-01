@@ -1,0 +1,63 @@
+# Criterion reviewed dataset pilot
+
+This folder contains two separate resources. Neither is loaded by the browser extension.
+
+## 1. Historical single-reviewer audit reference
+
+reviewed_comments.jsonl contains **866 comments with an explicit review decision** from the published YouTube Spam Collection audit:
+
+- 576 Spam, 289 Benign and 1 Unsure.
+- 274 reviewed validation rows from one video.
+- 581 reviewed test rows from two videos.
+- 11 reviewed training rows are only audit-flag examples; they are not a representative training set.
+
+The source audit describes one reviewer who also wrote the policy. It is not a two-reviewer dataset and must not be described as independent ground truth. The original dataset contains 1,956 English comments from five music videos collected during 2013–2015. It is useful as a historical label-quality baseline, not as evidence of modern spam performance.
+
+Each record keeps the original source label separate from the review label. Do not silently substitute the reviewed label for the original one. The reviewer used the external project's policy v1.1; this policy is not Criterion's product policy.
+
+## 2. Label-hidden second-review pilot
+
+review_queue.csv contains 120 previously unaudited comments sampled from the original training portion, balanced across the two source groups and both original labels. No source labels are included in the CSV. The upstream labels are public, so this is not cryptographically blinded; reviewers must not look them up.
+
+Give the exact same CSV independently to two reviewers. They should not discuss or reveal their labels until both exports are complete.
+
+1. Open site/research-lab/index.html in a browser.
+2. Import HumanSignal/data/review_queue.csv.
+3. Label Spam, Benign or Unsure and select reason tags.
+4. Export each reviewer's work to separate files. Do not overwrite either export.
+5. Join them with:
+
+       python HumanSignal/data/merge_reviewers.py \
+         --reviewer-a labels/reviewer-a.csv \
+         --reviewer-b labels/reviewer-b.csv \
+         --output labels/merged.csv
+
+The merge reports observed agreement and three-label Cohen's kappa. Disagreements are marked for a third-person adjudication; do not auto-resolve them by majority vote when only two reviewers exist.
+
+## Build and validate
+
+The builder downloads only the three pinned CSV files from the audited source repository. It uses no YouTube API and does not scrape live comments. Raw source CSVs are temporary unless a source directory is explicitly supplied.
+
+    python HumanSignal/data/build_dataset.py
+    python HumanSignal/data/validate_dataset.py
+    python -m unittest discover -s HumanSignal/data -p 'test_*.py'
+
+To score a classifier, write a CSV with columns id,prediction, where prediction is Spam or Benign. Then run:
+
+    python HumanSignal/data/evaluate_predictions.py \
+      --split test \
+      --predictions predictions.csv
+
+The evaluator refuses to score Unsure rows, refuses incomplete or extra IDs, and reports both overall and per-video metrics. Keep the test split untouched until the detector and thresholds are frozen.
+
+## Data minimisation and licence
+
+The UCI source data and the published audited release identify CC BY 4.0. Attribution is recorded in manifest.json. Author names and comment IDs are removed; full URL paths and query strings are reduced to host-only markers; email addresses, phone-like strings and @handles are redacted. A narrow set of sensitive terms is masked. Labels and source-group identity are retained for evaluation.
+
+Do not commit private reviewer exports, workbooks, raw source CSVs or any new user identifiers. The source files are pinned to one upstream commit for reproducibility.
+
+## Boundaries
+
+- The extension uses only its existing small pattern vocabulary; it does not load this folder.
+- This reference set is single-reviewer and historical. It cannot support claims about present-day multilingual or emoji-heavy YouTube spam.
+- The 120-row queue is not labelled yet. Do not claim new Criterion double-reviewed labels until two completed exports and adjudication are available.

@@ -51,3 +51,10 @@ The research classifier has no downloader. API-derived data is not automatically
 The extension bundles only a versioned vocabulary of promotional phrases, financial terms, action terms, contact methods and a narrow confusable-character map. Its serialized data has a hard ceiling of 2 KiB and is compiled into a few matchers once at module load. It contains no comment examples, URLs, usernames or channel data.
 
 The 32-row synthetic fixture in HumanSignal/evaluation is outside the extension build, capped at 8 KiB, and is not training data or a real-world benchmark.
+
+
+## Historical reviewed reference set
+
+Criterion includes a minimised 866-row review reference derived from the UCI YouTube Spam Collection and a published single-reviewer audit. It contains 576 Spam, 289 Benign and 1 Unsure review decisions. The 274-row validation subset comes from one video and the 581-row test subset comes from two videos; the 11 reviewed training rows are audit flags only and must not be used as a representative training set. The source auditor was one reviewer who also wrote the policy, so this is not independent multi-annotator ground truth.
+
+A separate 120-row label-hidden queue is provided for two independent Criterion reviewers. Its source labels are public upstream, so it is not cryptographically blinded. The queue is not considered newly labelled until both exports exist and disagreements are adjudicated. See HumanSignal/data/README.md and docs/LABELING_GUIDE.md.
