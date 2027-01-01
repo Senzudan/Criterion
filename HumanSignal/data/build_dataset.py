@@ -38,10 +38,33 @@ SAFETY_EXCLUSIONS = (
 # The annotation queue is narrower than the historical audit corpus. Keep
 # age-inappropriate or dangerous-stunt material out of the review workbench.
 QUEUE_WITHHOLD_PATTERNS = (
-    re.compile(r"\b(?:adult[- ]only|adult content|sexual(?:ly)? explicit|sex|nude|porn|explicit)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:adult[- ]only|adult content|adult product|sexual(?:ly)? explicit|sex|sextoy|"
+        r"nude|porn|explicit|penis|dick|cock|boobs?|b[o0]{2,}b+s?|tits|erection|orgasm|"
+        r"enlargement|xxx|nuts|balls)\b",
+        re.IGNORECASE,
+    ),
     re.compile(r"\b(?:taz{1,2}(?:e|er|ed|ing)?|electrocut\w*)\b", re.IGNORECASE),
     re.compile(r"\b(?:shock|stun)\b.{0,30}\bmyself\b|\bmyself\b.{0,30}\b(?:shock|stun)\b", re.IGNORECASE),
-    re.compile(r"\b(?:win|winning|chance)\b.{0,120}\b(?:sell|market|resale)\b|\b(?:sell|market|resale)\b.{0,120}\b(?:win|winning|chance)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:pour|dump|throw)\b.{0,100}\b(?:bucket of )?(?:ice[- ]water|cold water)\b"
+        r".{0,100}\b(?:people|strangers?|friends?|someone)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:i am|i'm|im|i was|i've been)\b.{0,100}\b(?:homeless|alcoholic|addict(?:ion)?)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:i am|i'm|im)\b.{0,30}\b(?:bisexual|gay|lesbian|transgender)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\bwhipe? from the face of the earth\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:win|winning|chance)\b.{0,120}\b(?:sell|market|resale)\b|"
+        r"\b(?:sell|market|resale)\b.{0,120}\b(?:win|winning|chance)\b",
+        re.IGNORECASE,
+    ),
 )
 
 
@@ -271,7 +294,7 @@ def build_manifest(rows: list[dict[str, Any]], queue_count: int) -> dict[str, An
             "labels_included": False,
             "purpose": "Label-hidden second-review pilot; give the same queue independently to two reviewers and keep exports separate.",
             "caution": "Original labels are public upstream; the queue omits labels but is not cryptographically blinded.",
-            "safety_screen": "queue safety screen v2; ineligible text is excluded before sampling.",
+            "safety_screen": "queue safety screen v3; age-sensitive, dangerous-stunt and sensitive personal-disclosure text is excluded before sampling.",
         },
         "data_minimisation": [
             "Author names and comment IDs removed.",
