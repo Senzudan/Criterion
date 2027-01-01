@@ -30,8 +30,8 @@
   ],
   "counts": {
     "Spam": 38,
-    "Benign": 63,
-    "Unsure": 19
+    "Benign": 61,
+    "Unsure": 21
   },
   "record_count": 120,
   "contains_comment_text": false,
@@ -258,17 +258,17 @@
       "source_group": "KatyPerry",
       "language": "en",
       "content_sha256": "69971c863c6dd63138bc776e669a8ea8872398614a7aa7aa073ab395220dfece",
-      "label": "Benign",
+      "label": "Unsure",
       "reason_codes": [
-        "legitimate_promotion"
+        "language_uncertain"
       ],
-      "confidence_band": "high",
-      "rationale": "A relevant fan voting campaign connected to the artist community.",
+      "confidence_band": "low",
+      "rationale": "A fan-voting request and link may be legitimate community activity, but the available text does not establish its connection to this video.",
       "self_review": {
         "method": "same_model_adversarial_false_positive_check",
         "status": "completed",
-        "outcome": "confirmed",
-        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+        "outcome": "retained_unsure",
+        "note": "Rechecked for a plausible relevant fan or community interpretation; the available text does not establish whether the call to action is related to the video."
       }
     },
     {
@@ -1572,17 +1572,17 @@
       "source_group": "KatyPerry",
       "language": "en",
       "content_sha256": "bc5930b30a01bf6719aa433b7449053f460769f821025e883a7fd044e6d25802",
-      "label": "Benign",
+      "label": "Unsure",
       "reason_codes": [
-        "legitimate_promotion"
+        "language_uncertain"
       ],
-      "confidence_band": "medium",
-      "rationale": "A request to support a fan/event poster appears connected to the artist community.",
+      "confidence_band": "low",
+      "rationale": "The poster topic is hidden by link redaction, so the request to like it cannot be judged as relevant or unrelated from the comment alone.",
       "self_review": {
         "method": "same_model_adversarial_false_positive_check",
         "status": "completed",
-        "outcome": "confirmed",
-        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+        "outcome": "retained_unsure",
+        "note": "Rechecked for a plausible relevant fan or community interpretation; the available text does not establish whether the call to action is related to the video."
       }
     },
     {
@@ -2197,5 +2197,34 @@
         "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
       }
     }
-  ]
+  ],
+  "confidence_band_counts": {
+    "high": 94,
+    "medium": 5,
+    "low": 21
+  },
+  "reason_counts": {
+    "self_promotion": 21,
+    "ordinary_discussion": 57,
+    "engagement_bait": 2,
+    "off_platform_contact": 10,
+    "language_uncertain": 18,
+    "financial_solicitation": 8,
+    "meme_or_community_phrase": 1,
+    "useful_link": 1,
+    "emoji_reaction": 1,
+    "legitimate_promotion": 1
+  },
+  "label_counts_by_source_group": {
+    "Psy": {
+      "Spam": 20,
+      "Unsure": 12,
+      "Benign": 28
+    },
+    "KatyPerry": {
+      "Benign": 33,
+      "Spam": 18,
+      "Unsure": 9
+    }
+  }
 }
