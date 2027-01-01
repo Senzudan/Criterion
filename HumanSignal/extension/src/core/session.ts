@@ -15,10 +15,10 @@ export class SessionDuplicateIndex {
 
   constructor(private readonly maxTrackedComments = 10_000) {}
 
-  observe(commentId: string, text: string): SessionDuplicateGroup | null {
+  observe(commentId: string, text: string, contextKey = ""): SessionDuplicateGroup | null {
     const normalized = normalizeForMatch(text);
     const fingerprint = text.length <= 2_000 && isRepeatableText(normalized)
-      ? this.hash(normalized)
+      ? this.hash(normalized + "\u0000" + contextKey)
       : "";
 
     const previous = this.commentFingerprints.get(commentId);

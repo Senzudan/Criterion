@@ -123,9 +123,10 @@ export function analyzeComments(input: CommentRecord[]): DetectionResult[] {
   const exactGroups = new Map<string, number[]>();
   normalized.forEach((item, index) => {
     if (!repeatable[index] || !item.text) return;
-    const group = exactGroups.get(item.text) ?? [];
+    const fingerprint = item.text + "\u0000" + item.comment.linkHosts.slice().sort().join(",");
+    const group = exactGroups.get(fingerprint) ?? [];
     group.push(index);
-    exactGroups.set(item.text, group);
+    exactGroups.set(fingerprint, group);
   });
   for (const [fingerprint, indices] of exactGroups) {
     if (indices.length < 2) continue;

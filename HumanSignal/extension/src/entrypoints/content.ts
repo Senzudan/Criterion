@@ -1,6 +1,7 @@
 import { analyzeComments, MAX_COMMENTS, MAX_COMMENT_LENGTH, normalizeForMatch } from "../core/detector";
 import { DEFAULT_SETTINGS, type CommentRecord, type DetectionResult, type UserSettings } from "../core/types";
 import { decideAction } from "../core/policy";
+import { SessionDuplicateIndex } from "../core/session";
 
 function el(tag: string, className = "", text = ""): HTMLElement {
   const node = document.createElement(tag);
@@ -18,7 +19,7 @@ export default defineContentScript({
     const ids = new WeakMap<HTMLElement, { id: string; fingerprint: string }>();
     const manuallyHidden = new Set<string>();
     const userShown = new Set<string>();
-    const previouslySeenGroups = new Set<string>();
+    const sessionDuplicates = new SessionDuplicateIndex(10_000);
     let sequence = 0;
     let batchStart = 0;
     let currentVideo = videoKey();
@@ -124,7 +125,7 @@ export default defineContentScript({
       document.getElementById(PANEL_ID)?.remove();
       manuallyHidden.clear();
       userShown.clear();
-      previouslySeenGroups.clear();
+      sessionDuplicates.clear();
       batchStart = 0;
       sequence = 0;
     }
@@ -144,7 +145,7 @@ export default defineContentScript({
           clearReview(element);
           manuallyHidden.delete(session.id);
           userShown.delete(session.id);
-          session = undefined;
+          session.fingerprint = fingerprint;
         }
         if (!session) {
           session = { id: `criterion-${++sequence}`, fingerprint };
@@ -389,11 +390,20 @@ export default defineContentScript({
         for (const result of results) {
           const comment = byId.get(result.commentId);
           if (!comment) continue;
-          const groupIds = result.signals.map((signal) => signal.groupId).filter((id): id is string => Boolean(id));
-          const hasPriorCopy = groupIds.some((id) => previouslySeenGroups.has(id));
-          if (hasPriorCopy) result.firstInGroup = false;
-          if (result.firstInGroup) {
-            for (const id of groupIds) previouslySeenGroups.add(id);
+          const contextKey = comment.linkHosts.slice().sort().join(",");
+          const group = sessionDuplicates.observe(comment.id, comment.text, contextKey);
+          result.signals = result.signals.filter((signal) => signal.kind !== "exact-repeat");
+          result.firstInGroup = false;
+          if (group) {
+            result.firstInGroup = comment.id === group.firstId;
+            result.groupSize = group.count;
+            result.signals.push({
+              kind: "exact-repeat",
+              strength: group.strength,
+              groupId: "session-exact-" + group.fingerprint,
+              evidence: { code: "session-exact-text-count", count: group.count },
+              explanation: "The same normalized wording and link destinations appear in " + group.count + " comments checked in this video session. The first rendered copy stays visible.",
+            });
           }
           updateComment(result, comment, settings);
         }
