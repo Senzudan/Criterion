@@ -35,10 +35,26 @@ SAFETY_EXCLUSIONS = (
     re.compile(r"\b(?:nigger|faggot|retard)\b", re.IGNORECASE),
 )
 
+# The annotation queue is narrower than the historical audit corpus. Keep
+# age-inappropriate or dangerous-stunt material out of the review workbench.
+QUEUE_WITHHOLD_PATTERNS = (
+    re.compile(r"\b(?:adult[- ]only|adult content|sexual(?:ly)? explicit|sex|nude|porn|explicit)\b", re.IGNORECASE),
+    re.compile(r"\b(?:taz{1,2}(?:e|er|ed|ing)?|electrocut\w*)\b", re.IGNORECASE),
+    re.compile(r"\b(?:shock|stun)\b.{0,30}\bmyself\b|\bmyself\b.{0,30}\b(?:shock|stun)\b", re.IGNORECASE),
+)
+
 
 def contains_safety_exclusion(value: str) -> bool:
     plain = html.unescape(TAG.sub(" ", str(value or "")))
     return any(pattern.search(plain) for pattern in SAFETY_EXCLUSIONS)
+
+
+def contains_queue_safety_exclusion(value: str) -> bool:
+    """Return true when comment text must not enter the annotation workbench."""
+    plain = html.unescape(TAG.sub(" ", str(value or "")))
+    return contains_safety_exclusion(plain) or any(
+        pattern.search(plain) for pattern in QUEUE_WITHHOLD_PATTERNS
+    )
 
 EMAIL = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
 PHONE = re.compile(r"(?<!\w)\+?\d[\d().\s-]{7,}\d(?!\w)")
@@ -175,7 +191,7 @@ def select_review_queue(rows: list[dict[str, str]]) -> list[dict[str, str]]:
         row for row in rows
         if row.get("split") == "train"
         and not (row.get("review") or "").strip()
-        and not contains_safety_exclusion(row.get("content", ""))
+        and not contains_queue_safety_exclusion(row.get("content", ""))
     ]
     selected = []
     for video in ("Psy", "KatyPerry"):
@@ -254,6 +270,7 @@ def build_manifest(rows: list[dict[str, Any]], queue_count: int) -> dict[str, An
             "labels_included": False,
             "purpose": "Label-hidden second-review pilot; give the same queue independently to two reviewers and keep exports separate.",
             "caution": "Original labels are public upstream; the queue omits labels but is not cryptographically blinded.",
+            "safety_screen": "queue safety screen v2; ineligible text is excluded before sampling.",
         },
         "data_minimisation": [
             "Author names and comment IDs removed.",
