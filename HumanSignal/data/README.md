@@ -2,6 +2,8 @@
 
 This folder contains two separate resources. Neither is loaded by the browser extension.
 
+Read [DATA_CARD.md](DATA_CARD.md) first for scope, counts, provenance, limits and permitted use.
+
 ## 1. Historical single-reviewer audit reference
 
 reviewed_comments.jsonl contains **866 comments with an explicit review decision** from the published YouTube Spam Collection audit:
