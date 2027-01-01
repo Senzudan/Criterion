@@ -29,6 +29,17 @@ SAFETY_TEXT = re.compile(
     r"\b(?:sexy|sexual|sex|nude|porn|explicit|fuck(?:ing)?|shit|bitch|asshole)\b",
     re.IGNORECASE,
 )
+SAFETY_EXCLUSIONS = (
+    re.compile(r"\b(?:suicid(?:e|al)|self[- ]harm|kill myself|end my life|want to die|cut myself)\b", re.IGNORECASE),
+    re.compile(r"\b(?:murder|kill you|shoot you|bomb|stab|torture|behead)\b", re.IGNORECASE),
+    re.compile(r"\b(?:nigger|faggot|retard)\b", re.IGNORECASE),
+)
+
+
+def contains_safety_exclusion(value: str) -> bool:
+    plain = html.unescape(TAG.sub(" ", str(value or "")))
+    return any(pattern.search(plain) for pattern in SAFETY_EXCLUSIONS)
+
 EMAIL = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
 PHONE = re.compile(r"(?<!\w)\+?\d[\d().\s-]{7,}\d(?!\w)")
 HANDLE = re.compile(r"@[a-z0-9_][a-z0-9_.-]{1,30}", re.IGNORECASE)
@@ -58,6 +69,8 @@ def url_host(value: str) -> str:
 def clean_content(raw: str) -> tuple[str, list[str]]:
     """Keep comment text while removing link paths and direct identifiers."""
     text = str(raw or "")
+    if contains_safety_exclusion(text):
+        return "[CONTENT_WITHHELD]", ["content_withheld_safety_filter"]
     redactions: set[str] = set()
     hosts: list[str] = []
 
@@ -135,6 +148,7 @@ def reviewed_record(row: dict[str, str]) -> dict[str, Any]:
     if not match:
         raise ValueError("Source row_id is not in the expected video:row form.")
     clean_text, redactions = clean_content(row.get("content", ""))
+    scoring_eligible = "content_withheld_safety_filter" not in redactions
     role = {"train": "train_audit_flags_only", "dev": "validation", "test": "test"}.get(row["split"])
     if role is None:
         raise ValueError(f"Unexpected source split: {row['split']}")
@@ -151,11 +165,18 @@ def reviewed_record(row: dict[str, str]) -> dict[str, Any]:
         "review_policy": "yt-comment-spam policy v1.1 (2026-11-25)",
         "reviewer_count": 1,
         "text_redactions": redactions,
+        "scoring_eligible": scoring_eligible,
+        **({"withheld_reason": "safety_filter"} if not scoring_eligible else {}),
     }
 
 
 def select_review_queue(rows: list[dict[str, str]]) -> list[dict[str, str]]:
-    candidates = [row for row in rows if row.get("split") == "train" and not (row.get("review") or "").strip()]
+    candidates = [
+        row for row in rows
+        if row.get("split") == "train"
+        and not (row.get("review") or "").strip()
+        and not contains_safety_exclusion(row.get("content", ""))
+    ]
     selected = []
     for video in ("Psy", "KatyPerry"):
         for original_label in ("0", "1"):
@@ -176,6 +197,7 @@ def build_manifest(rows: list[dict[str, Any]], queue_count: int) -> dict[str, An
     roles = Counter(row["evaluation_role"] for row in rows)
     subtypes = Counter(row["review_subtype"] for row in rows)
     redactions = Counter(flag for row in rows for flag in row["text_redactions"])
+    eligible = [row for row in rows if row.get("scoring_eligible", True)]
     return {
         "schema_version": 1,
         "dataset_id": "criterion-youtube-single-review-audit-v1",
@@ -208,6 +230,7 @@ def build_manifest(rows: list[dict[str, Any]], queue_count: int) -> dict[str, An
             "policy_date": "2026-11-25",
             "reviewed_rows": len(rows),
             "definite_review_labels": sum(row["review_label"] != "Unsure" for row in rows),
+            "safety_withheld_rows": len(rows) - len(eligible),
             "warning": "One reviewer also wrote the policy. This is not independent multi-annotator ground truth.",
         },
         "counts": {
@@ -215,6 +238,14 @@ def build_manifest(rows: list[dict[str, Any]], queue_count: int) -> dict[str, An
             "review_subtypes": dict(sorted(subtypes.items())),
             "evaluation_roles": dict(sorted(roles.items())),
             "text_redactions": dict(sorted(redactions.items())),
+            "scoring_eligible_by_role": dict(sorted(Counter(row["evaluation_role"] for row in eligible).items())),
+        },
+        "scoring": {
+            "eligible_rows": len(eligible),
+            "excluded_rows": len(rows) - len(eligible),
+            "excluded_reason": "Sensitive comment text is withheld from the public repository snapshot and excluded from text-based scoring.",
+            "eligible_binary_test_rows": sum(row["evaluation_role"] == "test" and row["review_label"] != "Unsure" for row in eligible),
+            "eligible_binary_validation_rows": sum(row["evaluation_role"] == "validation" and row["review_label"] != "Unsure" for row in eligible),
         },
         "annotation_queue": {
             "file": "review_queue.csv",

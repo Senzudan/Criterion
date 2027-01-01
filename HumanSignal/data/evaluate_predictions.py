@@ -37,7 +37,7 @@ def evaluate(records: list[dict[str, Any]], predictions: dict[str, str], split: 
         raise ValueError("Only frozen validation or test can be scored.")
     gold_rows = [
         row for row in records
-        if row["evaluation_role"] == role and row["review_label"] in BINARY
+        if row["evaluation_role"] == role and row["review_label"] in BINARY and row.get("scoring_eligible", True) is True
     ]
     if not gold_rows:
         raise ValueError("No reviewed binary labels exist in this split.")

@@ -11,7 +11,7 @@ reviewed_comments.jsonl contains **866 comments with an explicit review decision
 - 581 reviewed test rows from two videos.
 - 11 reviewed training rows are only audit-flag examples; they are not a representative training set.
 
-The source audit describes one reviewer who also wrote the policy. It is not a two-reviewer dataset and must not be described as independent ground truth. The original dataset contains 1,956 English comments from five music videos collected during 2013–2015. It is useful as a historical label-quality baseline, not as evidence of modern spam performance.
+The source audit describes one reviewer who also wrote the policy. It is not a two-reviewer dataset and must not be described as independent ground truth. Three records have their text withheld in this repository snapshot and are excluded from text-based scoring; their source review labels remain in the manifest totals. The original dataset contains 1,956 English comments from five music videos collected during 2013–2015. It is useful as a historical label-quality baseline, not as evidence of modern spam performance.
 
 Each record keeps the original source label separate from the review label. Do not silently substitute the reviewed label for the original one. The reviewer used the external project's policy v1.1; this policy is not Criterion's product policy.
 
@@ -52,7 +52,7 @@ The evaluator refuses to score Unsure rows, refuses incomplete or extra IDs, and
 
 ## Data minimisation and licence
 
-The UCI source data and the published audited release identify CC BY 4.0. Attribution is recorded in manifest.json. Author names and comment IDs are removed; full URL paths and query strings are reduced to host-only markers; email addresses, phone-like strings and @handles are redacted. A narrow set of sensitive terms is masked. Labels and source-group identity are retained for evaluation.
+The UCI source data and the published audited release identify CC BY 4.0. Attribution is recorded in manifest.json. Author names and comment IDs are removed; full URL paths and query strings are reduced to host-only markers; email addresses, phone-like strings and @handles are redacted. A narrow set of sensitive terms is masked. Three entire comment texts selected by the repository safety filter are replaced with a neutral withholding marker and excluded from scoring. Labels and source-group identity are retained for evaluation.
 
 Do not commit private reviewer exports, workbooks, raw source CSVs or any new user identifiers. The source files are pinned to one upstream commit for reproducibility.
 

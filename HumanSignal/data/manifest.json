@@ -36,32 +36,39 @@
     "policy_date": "2026-11-25",
     "reviewed_rows": 866,
     "definite_review_labels": 865,
-    "warning": "One reviewer also wrote the policy. This is not independent multi-annotator ground truth."
+    "warning": "One reviewer also wrote the policy. This is not independent multi-annotator ground truth.",
+    "safety_withheld_rows": 3
   },
   "counts": {
     "review_labels": {
-      "Benign": 289,
       "Spam": 576,
+      "Benign": 289,
       "Unsure": 1
     },
     "review_subtypes": {
-      "bulk": 159,
-      "link": 51,
-      "not_spam": 289,
-      "scam": 62,
       "self_promotion": 304,
+      "not_spam": 289,
+      "link": 51,
+      "bulk": 159,
+      "scam": 62,
       "unsure": 1
     },
     "evaluation_roles": {
-      "test": 581,
       "train_audit_flags_only": 11,
-      "validation": 274
+      "validation": 274,
+      "test": 581
     },
     "text_redactions": {
       "url_path_removed": 69,
       "phone": 8,
       "sensitive_language": 16,
+      "content_withheld_safety_filter": 3,
       "handle": 1
+    },
+    "scoring_eligible_by_role": {
+      "train_audit_flags_only": 11,
+      "validation": 273,
+      "test": 579
     }
   },
   "annotation_queue": {
@@ -85,5 +92,12 @@
     "The training split contains only 11 review-flagged rows and is not representative training data.",
     "Validation rows come from one video; test rows come from two videos.",
     "Labels describe comment-level spam under one written policy, not identity, bot status or authorship."
-  ]
+  ],
+  "scoring": {
+    "eligible_rows": 863,
+    "excluded_rows": 3,
+    "excluded_reason": "Sensitive comment text is withheld from the public repository snapshot and excluded from text-based scoring.",
+    "eligible_binary_test_rows": 578,
+    "eligible_binary_validation_rows": 273
+  }
 }

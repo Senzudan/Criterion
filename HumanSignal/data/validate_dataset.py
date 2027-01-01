@@ -54,6 +54,17 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
             raise ValueError("An identifying source field is present.")
         if row.get("reviewer_count") != 1:
             raise ValueError("Single-reviewer provenance marker is missing.")
+        eligible = row.get("scoring_eligible")
+        if not isinstance(eligible, bool):
+            raise ValueError("Every row must have an explicit scoring_eligible flag.")
+        if not eligible and (
+            row.get("text") != "[CONTENT_WITHHELD]"
+            or row.get("withheld_reason") != "safety_filter"
+            or "content_withheld_safety_filter" not in row.get("text_redactions", [])
+        ):
+            raise ValueError("Withheld rows must not retain comment text.")
+        if eligible and row.get("withheld_reason"):
+            raise ValueError("Eligible rows cannot carry a withholding reason.")
         if row.get("review_label") not in {"Spam", "Benign", "Unsure"}:
             raise ValueError("Unknown review label.")
         if row.get("source_split") == "train" and row.get("evaluation_role") != "train_audit_flags_only":
@@ -92,6 +103,16 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
         raise ValueError("Manifest label counts do not match the dataset.")
     if manifest.get("annotation_queue", {}).get("labels_included") is not False:
         raise ValueError("Queue must not expose source labels.")
+    excluded = [row for row in records if not row["scoring_eligible"]]
+    if len(excluded) != manifest.get("audit_method", {}).get("safety_withheld_rows"):
+        raise ValueError("Safety withholding count differs from manifest.")
+    safety_patterns = (
+        re.compile(r"\b(?:suicid(?:e|al)|self[- ]harm|kill myself|end my life|want to die|cut myself)\b", re.IGNORECASE),
+        re.compile(r"\b(?:murder|kill you|shoot you|bomb|stab|torture|behead)\b", re.IGNORECASE),
+        re.compile(r"\b(?:nigger|faggot|retard)\b", re.IGNORECASE),
+    )
+    if any(pattern.search(row["content"]) for row in queue for pattern in safety_patterns):
+        raise ValueError("Review queue contains content excluded by the safety filter.")
 
     return {
         "reviewed_rows": len(records),
@@ -100,6 +121,8 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
         "queue_rows": len(queue),
         "reviewed_bytes": dataset_path.stat().st_size,
         "queue_bytes": queue_path.stat().st_size,
+        "excluded_rows": len(excluded),
+        "scoring_eligible_rows": len(records) - len(excluded),
     }
 
 

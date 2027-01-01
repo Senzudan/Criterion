@@ -30,10 +30,10 @@ class DataPipelineTests(unittest.TestCase):
         self.assertIn("[PHONE]", cleaned)
         self.assertEqual(set(flags), {"url_path_removed", "email", "handle", "phone"})
 
-    def test_cleaning_redacts_sensitive_language(self):
-        cleaned, flags = clean_content("An explicit term should be removed.")
-        self.assertIn("[REDACTED]", cleaned)
-        self.assertIn("sensitive_language", flags)
+    def test_cleaning_withholds_a_safety_filtered_record(self):
+        cleaned, flags = clean_content("suicidal")
+        self.assertEqual(cleaned, "[CONTENT_WITHHELD]")
+        self.assertEqual(flags, ["content_withheld_safety_filter"])
 
     def test_reviewed_record_keeps_original_and_review_labels_separate(self):
         row = {
@@ -50,6 +50,7 @@ class DataPipelineTests(unittest.TestCase):
         self.assertEqual(result["review_label"], "Benign")
         self.assertEqual(result["evaluation_role"], "validation")
         self.assertEqual(result["reviewer_count"], 1)
+        self.assertTrue(result["scoring_eligible"])
 
     def test_queue_sampling_is_stable_and_balanced_by_video_and_source_label(self):
         rows = []
@@ -110,6 +111,7 @@ class DataPipelineTests(unittest.TestCase):
         summary = validate(Path(__file__).parent)
         self.assertEqual(summary["reviewed_rows"], 866)
         self.assertEqual(summary["queue_rows"], 120)
+        self.assertEqual(summary["excluded_rows"], 3)
 
 
 if __name__ == "__main__":
