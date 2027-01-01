@@ -270,7 +270,7 @@ class DataPipelineTests(unittest.TestCase):
 
 
     def test_queue_screen_withholds_adult_and_sensitive_personal_disclosures(self):
-        self.assertTrue(contains_queue_safety_exclusion("Adult promotional material"))
+        self.assertTrue(contains_queue_safety_exclusion("Adult-only promotion"))
         self.assertTrue(contains_queue_safety_exclusion("I am bisexual and I am promoting a channel"))
         self.assertTrue(contains_queue_safety_exclusion("I am homeless and asking strangers for help"))
         self.assertFalse(contains_queue_safety_exclusion("I love this song and its soundtrack"))
@@ -281,6 +281,7 @@ class DataPipelineTests(unittest.TestCase):
                 "A prank involving pouring a bucket of ice water over strangers"
             )
         )
+        self.assertTrue(contains_queue_safety_exclusion("A comment about wiping someone from the face of earth"))
 
     def test_merge_rejects_partial_exports_when_queue_argument_is_omitted(self):
         queue_path = Path(__file__).with_name("review_queue.csv")
