@@ -9,6 +9,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from build_dataset import contains_queue_safety_exclusion
+from validate_ai_annotations import validate as validate_ai_annotations
+
 HERE = Path(__file__).parent
 EXPECTED_ROWS = 866
 EXPECTED_LABELS = {"Spam": 576, "Benign": 289, "Unsure": 1}
@@ -16,6 +19,9 @@ EXPECTED_ROLES = {"train_audit_flags_only": 11, "validation": 274, "test": 581}
 FORBIDDEN_FIELDS = {"comment_id", "author", "author_name", "username", "channel_id", "email"}
 FULL_URL = re.compile(r"\bhttps?://", re.IGNORECASE)
 EMAIL = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
+PHONE_LIKE = re.compile(r"(?<!\w)\+?\d[\d().\s-]{7,}\d(?!\w)")
+HANDLE = re.compile(r"@[a-z0-9_][a-z0-9_.-]{1,30}", re.IGNORECASE)
+WWW_URL = re.compile(r"\bwww\.", re.IGNORECASE)
 
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -92,8 +98,17 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
         queue = list(reader)
     if len(queue) != 120 or len({row["item_id"] for row in queue}) != 120:
         raise ValueError("Second-review queue must contain 120 unique items.")
-    if any(not row["content"].strip() or not row["source_group"].strip() for row in queue):
-        raise ValueError("Queue contains an empty comment or source group.")
+    if any(
+        not row["content"].strip() or not row["source_group"].strip() or not row["language"].strip()
+        for row in queue
+    ):
+        raise ValueError("Queue contains an empty comment, source group or language.")
+    for row in queue:
+        content = row["content"].replace("@USER", "")
+        if FULL_URL.search(content) or WWW_URL.search(content) or EMAIL.search(content):
+            raise ValueError("Queue contains an unredacted URL or email address.")
+        if PHONE_LIKE.search(content) or HANDLE.search(content):
+            raise ValueError("Queue contains an unredacted phone-like string or handle.")
 
     if dataset_path.stat().st_size > 500_000 or queue_path.stat().st_size > 32_768:
         raise ValueError("A data file exceeded its repository size budget.")
@@ -106,15 +121,25 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
     excluded = [row for row in records if not row["scoring_eligible"]]
     if len(excluded) != manifest.get("audit_method", {}).get("safety_withheld_rows"):
         raise ValueError("Safety withholding count differs from manifest.")
-    safety_patterns = (
-        re.compile(r"\b(?:suicid(?:e|al)|self[- ]harm|kill myself|end my life|want to die|cut myself)\b", re.IGNORECASE),
-        re.compile(r"\b(?:murder|kill you|shoot you|bomb|stab|torture|behead)\b", re.IGNORECASE),
-        re.compile(r"\b(?:nigger|faggot|retard)\b", re.IGNORECASE),
-    )
-    if any(pattern.search(row["content"]) for row in queue for pattern in safety_patterns):
+    if any(contains_queue_safety_exclusion(row["content"]) for row in queue):
         raise ValueError("Review queue contains content excluded by the safety filter.")
 
+    ai_summary = validate_ai_annotations(data_dir)
+    manifest_ai = manifest.get("ai_annotations", {})
+    expected_ai = {
+        "records": ai_summary["annotation_rows"],
+        "reviewer_count": 1,
+        "independent_reviewers": 0,
+        "human_reviewed": False,
+        "ground_truth": False,
+    }
+    if any(manifest_ai.get(key) != value for key, value in expected_ai.items()):
+        raise ValueError("Manifest AI annotation provenance does not match the annotation file.")
+    if manifest.get("annotation_queue", {}).get("safety_screen") is None or "v3" not in manifest["annotation_queue"]["safety_screen"]:
+        raise ValueError("Manifest queue safety-screen version is missing or outdated.")
+
     return {
+        "ai_annotations": ai_summary,
         "reviewed_rows": len(records),
         "labels": dict(labels),
         "evaluation_roles": dict(roles),

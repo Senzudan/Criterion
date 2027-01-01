@@ -1,6 +1,6 @@
 # Criterion reviewed dataset pilot
 
-This folder contains two separate resources. Neither is loaded by the browser extension.
+This folder contains a historical audit reference, a label-free human-review queue, and a separate provisional AI annotation file. None is loaded by the browser extension.
 
 Read [DATA_CARD.md](DATA_CARD.md) first for scope, counts, provenance, limits and permitted use.
 
@@ -21,7 +21,7 @@ Each record keeps the original source label separate from the review label. Do n
 
 review_queue.csv contains 120 previously unaudited comments sampled from the original training portion, balanced across the two source groups and both original labels. No source labels are included in the CSV. The upstream labels are public, so this is not cryptographically blinded; reviewers must not look them up.
 
-Give the exact same CSV independently to two reviewers. They should not discuss or reveal their labels until both exports are complete.
+Give the exact same CSV independently to two reviewers. They should not discuss or reveal their labels until both exports are complete. The repository also contains a separate provisional AI annotation file for this queue, so reviewers with repository access must finish and export their own labels before opening that file. The merge tool cannot verify that the two exports came from distinct people.
 
 1. Open site/research-lab/index.html in a browser.
 2. Import HumanSignal/data/review_queue.csv.
@@ -34,7 +34,7 @@ Give the exact same CSV independently to two reviewers. They should not discuss 
          --reviewer-b labels/reviewer-b.csv \
          --output labels/merged.csv
 
-The merge reports observed agreement and three-label Cohen's kappa. Disagreements are marked for a third-person adjudication; do not auto-resolve them by majority vote when only two reviewers exist.
+The merge reports observed agreement and three-label Cohen's kappa between the submitted exports. It enforces full queue coverage and valid reason tags, but it cannot verify reviewer identities or independence. Disagreements are marked for a third-person adjudication; do not auto-resolve them by majority vote when only two reviewers exist.
 
 6. Prepare only the disagreement rows for the third reviewer:
 
@@ -50,6 +50,25 @@ The merge reports observed agreement and three-label Cohen's kappa. Disagreement
          --output labels/adjudicated.csv
 
 The final file preserves both initial labels and the third reviewer's decision. The third reviewer, not a majority-vote rule, supplies the final label for each disagreement.
+
+## 3. Provisional AI annotations
+
+`ai_annotations.json` contains provisional labels for the exact 120-row queue revision recorded by SHA-256:
+
+- 38 Spam, 61 Benign and 21 Unsure.
+- Each record stores the queue item ID, source group, language, text hash, reason codes, a short rationale and a qualitative confidence band. It does not duplicate comment text.
+- A same-model adversarial false-positive check was used as a self-review. It is not an independent second reviewer.
+- Provenance records one model reviewer, zero independent reviewers and no human review. These labels are not ground truth.
+
+Do not use these annotations to report classifier accuracy, precision, recall, F1, false-positive rate or inter-annotator agreement. They are for workflow development and qualitative policy review only. The label-free CSV remains separate, but the companion annotation file is visible in this repository; human reviewers should complete their own pass before looking at it. Upstream source labels are public, so the queue is not cryptographically blinded.
+
+Validate the annotations independently with:
+
+    python HumanSignal/data/validate_ai_annotations.py
+
+`validate_dataset.py` also checks that the annotation hashes and queue revision still match.
+
+See [AI_LABELING_GUIDE.md](AI_LABELING_GUIDE.md) for label definitions and safeguards, and [AI_REVIEW_PROTOCOL.md](AI_REVIEW_PROTOCOL.md) for the versioned annotation procedure.
 
 ## Build and validate
 
@@ -77,5 +96,5 @@ Do not commit private reviewer exports, workbooks, raw source CSVs or any new us
 
 - The extension uses only its existing small pattern vocabulary; it does not load this folder.
 - This reference set is single-reviewer and historical. It cannot support claims about present-day multilingual or emoji-heavy YouTube spam.
-- The 120-row queue is not labelled yet. Do not claim new Criterion double-reviewed labels until two completed exports and adjudication are available.
+- The queue CSV itself remains label-free; the companion AI file contains provisional single-model labels only. Do not claim Criterion double-reviewed or human-adjudicated labels until real human exports are received and adjudicated.
 - Three historical source records are retained for audit counts but their text is withheld by a safety filter and excluded from text-based scoring.

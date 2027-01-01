@@ -35,10 +35,50 @@ SAFETY_EXCLUSIONS = (
     re.compile(r"\b(?:nigger|faggot|retard)\b", re.IGNORECASE),
 )
 
+# The annotation queue is narrower than the historical audit corpus. Keep
+# age-inappropriate or dangerous-stunt material out of the review workbench.
+QUEUE_WITHHOLD_PATTERNS = (
+    re.compile(
+        r"\b(?:adult[- ]only|adult content|adult product|sexual(?:ly)? explicit|sex|sextoy|"
+        r"nude|porn|explicit|penis|dick|cock|boobs?|b[o0]{2,}b+s?|tits|erection|orgasm|"
+        r"enlargement|xxx|nuts|balls)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\b(?:taz{1,2}(?:e|er|ed|ing)?|electrocut\w*)\b", re.IGNORECASE),
+    re.compile(r"\b(?:shock|stun)\b.{0,30}\bmyself\b|\bmyself\b.{0,30}\b(?:shock|stun)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:pour(?:ing)?|dump(?:ing)?|throw(?:ing)?)\b.{0,100}\b(?:bucket of )?(?:ice[- ]water|cold water)\b"
+        r".{0,100}\b(?:people|strangers?|friends?|someone)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:i am|i'm|im|i was|i've been)\b.{0,100}\b(?:homeless|alcoholic|addict(?:ion)?)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:i am|i'm|im)\b.{0,30}\b(?:bisexual|gay|lesbian|transgender)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\b(?:wipe|whipe|wiping|whiping)\b.{0,30}\bface of (?:the )?earth\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:win|winning|chance)\b.{0,120}\b(?:sell|market|resale)\b|"
+        r"\b(?:sell|market|resale)\b.{0,120}\b(?:win|winning|chance)\b",
+        re.IGNORECASE,
+    ),
+)
+
 
 def contains_safety_exclusion(value: str) -> bool:
     plain = html.unescape(TAG.sub(" ", str(value or "")))
     return any(pattern.search(plain) for pattern in SAFETY_EXCLUSIONS)
+
+
+def contains_queue_safety_exclusion(value: str) -> bool:
+    """Return true when comment text must not enter the annotation workbench."""
+    plain = html.unescape(TAG.sub(" ", str(value or "")))
+    return contains_safety_exclusion(plain) or any(
+        pattern.search(plain) for pattern in QUEUE_WITHHOLD_PATTERNS
+    )
 
 EMAIL = re.compile(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
 PHONE = re.compile(r"(?<!\w)\+?\d[\d().\s-]{7,}\d(?!\w)")
@@ -175,7 +215,7 @@ def select_review_queue(rows: list[dict[str, str]]) -> list[dict[str, str]]:
         row for row in rows
         if row.get("split") == "train"
         and not (row.get("review") or "").strip()
-        and not contains_safety_exclusion(row.get("content", ""))
+        and not contains_queue_safety_exclusion(row.get("content", ""))
     ]
     selected = []
     for video in ("Psy", "KatyPerry"):
@@ -254,6 +294,17 @@ def build_manifest(rows: list[dict[str, Any]], queue_count: int) -> dict[str, An
             "labels_included": False,
             "purpose": "Label-hidden second-review pilot; give the same queue independently to two reviewers and keep exports separate.",
             "caution": "Original labels are public upstream; the queue omits labels but is not cryptographically blinded.",
+            "safety_screen": "queue safety screen v3; age-sensitive, dangerous-stunt and sensitive personal-disclosure text is excluded before sampling.",
+        },
+        "ai_annotations": {
+            "file": "ai_annotations.json",
+            "records": queue_count,
+            "status": "provisional AI-assisted labels",
+            "reviewer_count": 1,
+            "independent_reviewers": 0,
+            "human_reviewed": False,
+            "ground_truth": False,
+            "warning": "Single-model labels with a same-model self-check; not human agreement or independent ground truth.",
         },
         "data_minimisation": [
             "Author names and comment IDs removed.",

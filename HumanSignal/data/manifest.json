@@ -77,7 +77,8 @@
     "language": "English",
     "labels_included": false,
     "purpose": "Label-hidden second-review pilot; give the same queue independently to two reviewers and keep exports separate.",
-    "caution": "Original labels are public in the upstream source; this file omits labels but is not cryptographically blinded."
+    "caution": "Original labels are public in the upstream source; this file omits labels but is not cryptographically blinded.",
+    "safety_screen": "queue safety screen v3; age-sensitive, dangerous-stunt and sensitive personal-disclosure text is excluded before sampling."
   },
   "data_minimisation": [
     "Author names and comment IDs removed.",
@@ -99,5 +100,52 @@
     "excluded_reason": "Sensitive comment text is withheld from the public repository snapshot and excluded from text-based scoring.",
     "eligible_binary_test_rows": 578,
     "eligible_binary_validation_rows": 273
+  },
+  "ai_annotations": {
+    "file": "ai_annotations.json",
+    "protocol_file": "AI_REVIEW_PROTOCOL.md",
+    "policy_version": "criterion-provisional-comment-spam-v1",
+    "prompt_version": "criterion-ai-label-review-v1",
+    "records": 120,
+    "status": "provisional AI-assisted labels",
+    "label_counts": {
+      "Spam": 38,
+      "Benign": 61,
+      "Unsure": 21
+    },
+    "confidence_band_counts": {
+      "high": 94,
+      "medium": 5,
+      "low": 21
+    },
+    "reason_counts": {
+      "self_promotion": 21,
+      "ordinary_discussion": 57,
+      "engagement_bait": 2,
+      "off_platform_contact": 10,
+      "language_uncertain": 18,
+      "financial_solicitation": 8,
+      "meme_or_community_phrase": 1,
+      "useful_link": 1,
+      "emoji_reaction": 1,
+      "legitimate_promotion": 1
+    },
+    "label_counts_by_source_group": {
+      "Psy": {
+        "Spam": 20,
+        "Unsure": 12,
+        "Benign": 28
+      },
+      "KatyPerry": {
+        "Benign": 33,
+        "Spam": 18,
+        "Unsure": 9
+      }
+    },
+    "reviewer_count": 1,
+    "independent_reviewers": 0,
+    "human_reviewed": false,
+    "ground_truth": false,
+    "warning": "Single-model labels with a same-model adversarial false-positive check; not human agreement or independent ground truth."
   }
 }

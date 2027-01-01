@@ -5,12 +5,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_dataset import build, clean_content, fnv1a, reviewed_record, select_review_queue
+from build_dataset import build, clean_content, contains_queue_safety_exclusion, fnv1a, reviewed_record, select_review_queue
 from evaluate_predictions import evaluate, metrics
 from merge_reviewers import cohen_kappa, merge_exports
 from prepare_adjudication_queue import prepare_queue
 from apply_adjudication import apply_adjudication
 from validate_dataset import validate
+from validate_ai_annotations import validate as validate_ai_annotations
 
 
 class DataPipelineTests(unittest.TestCase):
@@ -94,18 +95,85 @@ class DataPipelineTests(unittest.TestCase):
     def test_kappa_is_one_for_perfect_agreement(self):
         self.assertEqual(cohen_kappa(["Spam","Benign","Unsure"], ["Spam","Benign","Unsure"]), 1.0)
 
+    def test_merge_accepts_self_promotion_reason_code(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            queue = root / "queue.csv"
+            first = root / "a.csv"
+            second = root / "b.csv"
+            encoded = base64.b64encode("same comment".encode()).decode()
+            header = ["row_index", "source_group", "language", "label", "reasons", "comment_text_base64"]
+            with queue.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["item_id", "source_group", "language", "content"])
+                writer.writerow(["review-001", "Psy", "en", "same comment"])
+            for path, label in ((first, "Spam"), (second, "Spam")):
+                with path.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.writer(handle)
+                    writer.writerow(header)
+                    writer.writerow(["1", "Psy", "en", label, "self_promotion", encoded])
+            merged, summary = merge_exports(first, second, queue_path=queue)
+            self.assertEqual(len(merged), 1)
+            self.assertEqual(summary["agreements"], 1)
+            self.assertFalse(summary["reviewer_independence_verified"])
+
+    def test_merge_rejects_safety_excluded_queue_content(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            queue = root / "queue.csv"
+            first = root / "a.csv"
+            second = root / "b.csv"
+            encoded = base64.b64encode("Adult-only promotion".encode()).decode()
+            header = ["row_index", "source_group", "language", "label", "reasons", "comment_text_base64"]
+            with queue.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["item_id", "source_group", "language", "content"])
+                writer.writerow(["review-001", "Psy", "en", "Adult-only promotion"])
+            for path in (first, second):
+                with path.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.writer(handle)
+                    writer.writerow(header)
+                    writer.writerow(["1", "Psy", "en", "Unsure", "language_uncertain", encoded])
+            with self.assertRaisesRegex(ValueError, "safety-excluded"):
+                merge_exports(first, second, queue_path=queue)
+
+    def test_merge_rejects_missing_reason_codes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            queue = root / "queue.csv"
+            first = root / "a.csv"
+            second = root / "b.csv"
+            encoded = base64.b64encode("same comment".encode()).decode()
+            header = ["row_index", "source_group", "language", "label", "reasons", "comment_text_base64"]
+            with queue.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["item_id", "source_group", "language", "content"])
+                writer.writerow(["review-001", "Psy", "en", "same comment"])
+            for path in (first, second):
+                with path.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.writer(handle)
+                    writer.writerow(header)
+                    writer.writerow(["1", "Psy", "en", "Benign", "", encoded])
+            with self.assertRaisesRegex(ValueError, "at least one reason"):
+                merge_exports(first, second, queue_path=queue)
+
     def test_merge_exports_marks_disagreement_for_adjudication(self):
         with tempfile.TemporaryDirectory() as folder:
             first = Path(folder) / "a.csv"
             second = Path(folder) / "b.csv"
+            queue = Path(folder) / "queue.csv"
             text = base64.b64encode("same comment".encode()).decode()
             header = ["row_index","source_group","language","label","reasons","comment_text_base64"]
+            with queue.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["item_id", "source_group", "language", "content"])
+                writer.writerow(["review-001", "Psy", "en", "same comment"])
             for path, label in ((first,"Spam"),(second,"Benign")):
                 with path.open("w",encoding="utf-8",newline="") as handle:
                     writer = csv.writer(handle)
                     writer.writerow(header)
                     writer.writerow(["1","Psy","en",label,"ordinary_discussion",text])
-            merged, summary = merge_exports(first, second)
+            merged, summary = merge_exports(first, second, queue_path=queue)
             self.assertEqual(len(merged), 1)
             self.assertTrue(merged[0]["needs_adjudication"])
             self.assertEqual(summary["adjudication_required"], 1)
@@ -240,6 +308,84 @@ class DataPipelineTests(unittest.TestCase):
         self.assertEqual(summary["queue_rows"], 120)
         self.assertEqual(summary["excluded_rows"], 3)
         self.assertEqual(summary["scoring_eligible_rows"], 863)
+
+    def test_ai_provisional_annotations_cover_the_exact_queue(self):
+        summary = validate_ai_annotations(Path(__file__).parent)
+        self.assertEqual(summary["queue_rows"], 120)
+        self.assertEqual(summary["annotation_rows"], 120)
+        self.assertEqual(summary["label_counts"], {"Benign": 61, "Spam": 38, "Unsure": 21})
+        self.assertEqual(summary["independent_reviewers"], 0)
+        self.assertFalse(summary["ground_truth"])
+
+    def test_ai_annotation_validator_rejects_stale_text_hashes(self):
+        source_dir = Path(__file__).parent
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            (target / "review_queue.csv").write_bytes((source_dir / "review_queue.csv").read_bytes())
+            payload = json.loads((source_dir / "ai_annotations.json").read_text(encoding="utf-8"))
+            payload["records"][0]["content_sha256"] = "0" * 64
+            (target / "ai_annotations.json").write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "text hash mismatch"):
+                validate_ai_annotations(target)
+
+
+    def test_queue_safety_screen_withholds_ineligible_content(self):
+        self.assertTrue(contains_queue_safety_exclusion("Adult-only promotion"))
+        self.assertTrue(contains_queue_safety_exclusion("This comment promotes tazzing"))
+        self.assertFalse(contains_queue_safety_exclusion("I love this song and its soundtrack"))
+
+    def test_reviewer_merge_rejects_matching_but_incomplete_exports(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            queue = root / "queue.csv"
+            first = root / "a.csv"
+            second = root / "b.csv"
+            with queue.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["item_id", "source_group", "language", "content"])
+                writer.writerow(["review-001", "Psy", "en", "first comment"])
+                writer.writerow(["review-002", "Psy", "en", "second comment"])
+            encoded = base64.b64encode("first comment".encode()).decode()
+            header = ["row_index", "source_group", "language", "label", "reasons", "comment_text_base64"]
+            for path in (first, second):
+                with path.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.writer(handle)
+                    writer.writerow(header)
+                    writer.writerow(["1", "Psy", "en", "Benign", "ordinary_discussion", encoded])
+            with self.assertRaisesRegex(ValueError, "complete queue"):
+                merge_exports(first, second, queue_path=queue)
+
+
+    def test_queue_screen_withholds_adult_and_sensitive_personal_disclosures(self):
+        self.assertTrue(contains_queue_safety_exclusion("Adult-only promotion"))
+        self.assertTrue(contains_queue_safety_exclusion("I am bisexual and I am promoting a channel"))
+        self.assertTrue(contains_queue_safety_exclusion("I am homeless and asking strangers for help"))
+        self.assertFalse(contains_queue_safety_exclusion("I love this song and its soundtrack"))
+
+    def test_queue_screen_withholds_dangerous_prank_challenges(self):
+        self.assertTrue(
+            contains_queue_safety_exclusion(
+                "A prank involving pouring a bucket of ice water over strangers"
+            )
+        )
+        self.assertTrue(contains_queue_safety_exclusion("A comment about whiping someone from the face of earth"))
+
+    def test_merge_rejects_partial_exports_when_queue_argument_is_omitted(self):
+        queue_path = Path(__file__).with_name("review_queue.csv")
+        with queue_path.open("r", encoding="utf-8-sig", newline="") as handle:
+            first_queue_row = next(csv.DictReader(handle))
+        encoded = base64.b64encode(first_queue_row["content"].encode()).decode()
+        with tempfile.TemporaryDirectory() as folder:
+            first = Path(folder) / "a.csv"
+            second = Path(folder) / "b.csv"
+            header = ["row_index", "source_group", "language", "label", "reasons", "comment_text_base64"]
+            for path in (first, second):
+                with path.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.writer(handle)
+                    writer.writerow(header)
+                    writer.writerow(["1", first_queue_row["source_group"], "en", "Benign", "ordinary_discussion", encoded])
+            with self.assertRaisesRegex(ValueError, "complete queue"):
+                merge_exports(first, second)
 
 
 if __name__ == "__main__":

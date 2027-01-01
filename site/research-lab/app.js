@@ -1,6 +1,6 @@
 import {MAX_FILE_BYTES,parseCsv,exportLabelCsv,filterComments} from "./logic.mjs";
 const REASONS=[
-["repeated_copy","Repeated copy"],["financial_solicitation","Financial / coin solicitation"],
+["repeated_copy","Repeated copy"],["self_promotion","Unrelated self-promotion"],["financial_solicitation","Financial / coin solicitation"],
 ["off_platform_contact","Off-platform contact invitation"],["impersonation","Creator / brand impersonation"],
 ["engagement_bait","Engagement bait"],["emoji_reaction","Normal emoji reaction"],
 ["meme_or_community_phrase","Meme / community phrase"],["ordinary_discussion","Ordinary discussion"],

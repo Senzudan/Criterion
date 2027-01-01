@@ -17,7 +17,18 @@ Judge the comment, not the person. Never infer account automation, bot identity,
 3. Add one or more reason tags from the workbench. Add a short note for Unsure.
 4. Do not discuss labels with the other reviewer before both exports are saved.
 5. Preserve the same imported queue order in both workbench sessions.
-6. Merge the two exports. Any disagreement goes to a third reviewer for adjudication.
+6. Merge the two exports. The merge tool checks exact queue coverage, valid reason tags and queue safety. It does not verify reviewer identity or independence. Any disagreement goes to a third reviewer for adjudication.
+
+## Reason tags
+
+- `self_promotion` — unrelated promotion of the author's channel, work or content.
+- `off_platform_contact` — an invitation to follow, join, visit or contact on an external platform.
+- `financial_solicitation` — an offer, referral or request involving money or rewards.
+- `engagement_bait` — a like, view or subscriber target used to solicit engagement.
+- `legitimate_promotion` — a relevant fan or community announcement.
+- `useful_link` — a link that appears relevant to the discussion.
+- `ordinary_discussion`, `emoji_reaction` and `meme_or_community_phrase` — ordinary discussion or fan expression.
+- `language_uncertain` and `other` — insufficient context or a supported reason not covered above.
 
 ## False-positive safeguards
 
@@ -30,4 +41,4 @@ Judge the comment, not the person. Never infer account automation, bot identity,
 
 ## Reporting
 
-Report the three label counts, unsure share, raw agreement and Cohen's kappa. Show disagreement reasons and the adjudicated result separately. Keep original reviewer answers; never overwrite them with the adjudicated label.
+Report the three label counts, unsure share, raw agreement and Cohen's kappa between the submitted exports. These statistics do not prove that the exports came from distinct human reviewers. Show disagreement reasons and adjudicated results separately. Keep original reviewer answers; never overwrite them with the adjudicated label. Do not use the AI provisional annotation file as a reviewer export or hidden adjudicator.
