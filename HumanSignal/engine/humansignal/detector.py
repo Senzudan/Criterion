@@ -133,8 +133,9 @@ def analyze(
             "text": original,
             "normalized": normalized,
             "tokens": word_tokens(normalized),
-            "emoji": emoji_parts(original),
-            "hosts": external_hosts(original, supplied if isinstance(supplied, (list, tuple)) else []),
+            "emoji": emoji_parts(original) if skipped is None else [],
+            "hosts": external_hosts(original, supplied if isinstance(supplied, (list, tuple)) else []) if skipped is None else [],
+            "skipped": skipped,
             "unique_id": id_counts[comment_id] == 1,
         })
         results.append(Result(comment_id, (), skipped=skipped))
@@ -204,7 +205,7 @@ def analyze(
 
     promo_groups: dict[tuple[str, str], list[int]] = defaultdict(list)
     for index, row in enumerate(rows):
-        if not row["unique_id"]:
+        if not row["unique_id"] or row["skipped"]:
             continue
         match = PROMO.search(str(row["text"]))
         hosts = row["hosts"]

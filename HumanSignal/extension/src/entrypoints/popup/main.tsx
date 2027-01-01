@@ -47,7 +47,7 @@ function Popup() {
           </select>
           <label className="check"><input type="checkbox" checked={settings.showLabels} onChange={(event) => update({ showLabels: event.target.checked })}/> Show explanations</label>
         </section>
-        <footer>Emoji-heavy comments may receive a weak review cue. Repeated emoji templates and promotional-link patterns are separate signals. Weak evidence is never hidden automatically.</footer>
+        <footer>Every comment containing emoji receives a weak emoji-present cue. Repeated emoji templates add a separate group signal. Emoji signals never collapse a comment by themselves.</footer>
       </>
     )}
   </main>;
