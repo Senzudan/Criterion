@@ -1,23 +1,63 @@
-# Research notes and evidence
+# Research notes and dataset review
 
-This document records the evidence that informs the current scope. Research is not proof that this prototype detects bots.
+**Review date:** 2027-01-01  
+**Purpose:** choose evidence sources without mistaking dataset size, automated labels or public downloads for permission.
 
-## Findings that affect the design
+## What the datasets offer
 
-- YouTube defines comment spam to include high-volume, repetitive or deceptive comments used to drive traffic or engagement. Its examples include posting identical or similar promotional messages across videos. This supports targeting observable repetition and deceptive promotion rather than viewpoint.
-- A study on YouTube spam detection describes promotional and contextually irrelevant comments and discusses n-gram features. It also notes that link-only filtering is easy to evade. This supports combining multiple modest signals rather than treating links as a standalone rule.
-- A PLOS ONE study of Botometer reports imprecision and threshold variation, including false positives and false negatives, particularly across languages. This supports conservative defaults and avoiding universal bot labels.
-- CommentBlock is an existing open-source YouTube extension for spam/scam comments. Its project notes describe more sophisticated scam conversations, illustrating that obvious keyword filtering is not a complete solution.
-- Reddit's policy describes vote manipulation and coordinated activity. This is relevant to future research, but does not justify account-level detection in the first browser-extension release.
+| Source | Size / recency | Labels and signals | Criterion use |
+|---|---|---|---|
+| UCI YouTube Spam Collection | 1,956 comments, five videos; collected in 2015, donated 2017 | Spam/ham labels | Historical smoke test only; too small and old for a current benchmark |
+| YouTube Comments Dataset 45K | 45,005 rows; 5,918 videos; 66 channels; 55 detected languages; dates through 2025 | Card describes spam labels from regex/score rules and automated sentiment/toxicity labels; includes author, ID and channel/video fields | Audit candidate, not ground truth. Quarantine pending provenance, API terms, privacy and label review |
+| YouTube Comment Exposure | v1: 1,345,353 comments from 633 videos; v2: 7,152,754 rows across 6,240 videos, English/Japanese/Chinese, collected 2026 | Timing, likes, ranks and limited hashed author fields; no spam labels | Modern context study only if terms permit; not a spam classifier corpus |
+| UCI Hinglish cookery comments | 9,800 comments from two Indian cooking channels; donated 2019 | Seven manually assigned topic categories, not spam/benign labels | Language/register false-positive tests; never remap topic labels to spam |
+| SPAMID-PAIR | 72,874 Indonesian Instagram post/comment pairs, 2022 | Two reviewers labelled spam; Unicode and emoji fields | Cross-platform emoji research, not a YouTube corpus |
 
-## Sources
+A recent YouTube corpus with usable human spam labels was not established by this review. The 45K source is a candidate for audit; automated labels and API-derived fields make it unsuitable as a ready-made gold benchmark.
 
-1. YouTube Help, Spam Policies: https://support.google.com/youtube/answer/2801973
-2. N-Gram Assisted YouTube Spam Comment Detection: https://www.sciencedirect.com/science/article/pii/S1877050918309153
-3. The False positive problem of automatic bot detection in social science research, PLOS ONE: https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0241045
-4. CommentBlock source repository: https://github.com/xenova/commentblock
-5. Reddit Help, Disrupting Communities: https://support.reddithelp.com/hc/en-us/articles/360043066412-Disrupting-Communities
+## Emoji and modern writing
 
-## Evidence limitations
+Emoji can convey tone, humour, group identity, turn-taking, sarcasm, emphasis and short-form reactions. Criterion therefore applies two levels:
+1. Any detected emoji gets a weak “emoji present” cue. It is visible but never causes hiding.
+2. The same 3+ emoji sequence across at least three comments gets a separate moderate group pattern. It is not strong by itself.
 
-The cited research and policies support the problem framing and caution around false positives. They do not validate HumanSignal's current rules, thresholds, cross-language performance, or real-world accuracy. The existing fixture set is synthetic. No real-world performance claim should be made until data collection rights, labelling protocol, sampling and independent evaluation are completed.
+Character n-grams retain emoji and punctuation for the offline baseline. A reviewer must distinguish spam from community memes, chants, celebrations and ordinary reactions.
+
+## Recommended classifier baseline
+
+- Character TF-IDF n-grams from 1–4 characters.
+- Logistic Regression with class balancing.
+- Explicit emoji count/share/emoji-only, links, punctuation, uppercase share, repeated-character run and text-length features.
+- Keep deterministic repetition/group rules separate and inspectable.
+- GroupKFold by video/source; never random-split comments from one video across train and test.
+- Treat classifier outputs as decision scores, not calibrated probabilities.
+- No human-vs-AI classifier and no authorship score.
+
+The offline research script requires a local CSV and a --rights-cleared acknowledgement. That flag is an operator reminder, not legal permission.
+
+## YouTube API and browser-policy boundary
+
+The uploaded collector uses YouTube Data API v3 and derives emoji counts, duplicate counts and review-priority features. Current YouTube API Services Developer Policies restrict API-client storage of covered API Data (including a 30-calendar-day refresh/delete requirement) and prohibit API clients from creating new/derived data or metrics from API Data. They also restrict scraping YouTube applications and API-client changes to the YouTube interface without prior written approval.
+
+Those clauses govern API clients and API Data. Criterion's extension does not call the YouTube Data API. That does not settle whether a page-modifying extension is permitted under YouTube's separate Terms, Chrome Web Store rules or other requirements. Keep the uploaded API collector paused pending written policy review; separately review the extension before public distribution.
+
+## Annotation and evaluation
+
+- Labels: Spam, Benign, Unsure.
+- Two independent annotators label in context; a third resolves disagreements.
+- Never label authors or infer identity.
+- Include benign emoji-heavy messages, multilingual comments, copied quotations, short comments, relevant links, memes and legitimate promotions.
+- Split by video/source to prevent near-duplicate leakage.
+- Report precision among collapsed comments, benign false-positive rate, recall, annotator agreement, confidence intervals, and language/topic/emoji-density slices.
+- Keep raw comments, usernames, IDs and channel identifiers out of Git unless rights and retention are explicit.
+
+## References
+
+1. YouTube API Services Developer Policies: https://developers.google.com/youtube/terms/developer-policies
+2. UCI YouTube Spam Collection: https://archive.ics.uci.edu/dataset/380/youtube+spam+collection
+3. UCI Hinglish cookery comments: https://archive.ics.uci.edu/dataset/535/youtube+cookery+channels+viewers+comments+in+hinglish
+4. SPAMID-PAIR: https://data.mendeley.com/datasets/fj5pbdf95t/1
+5. YouTube Comments Dataset 45K: https://huggingface.co/datasets/atakshat11/YouTube-Comments-Dataset-45k-rows
+6. YouTube Comment Exposure: https://huggingface.co/datasets/brianhliou/youtube-comment-exposure
+
+Dataset pages are source descriptions, not an independent audit of provenance, privacy or label correctness.

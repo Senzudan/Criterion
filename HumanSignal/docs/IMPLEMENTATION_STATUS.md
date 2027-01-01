@@ -1,51 +1,28 @@
 # Implementation status
 
-Status snapshot: 2027-01-01.
+Snapshot: 2027-01-01. Check the current GitHub Actions run on the pull request for authoritative status of the latest revision.
 
-## Implemented
+## Implemented in the source branch
 
-- YouTube-targeted WXT browser extension with React settings popup.
-- Local TypeScript detector for exact duplicates, lexical near-duplicates and a narrow promotional-link pattern.
-- Strong-only default collapse policy; moderate threshold is an explicit user option; weak signals never auto-collapse.
-- Per-comment explanations, manual show/hide, restore-all and a live collapsed-count summary.
-- Settings stored locally. No comment-body persistence, remote processing or telemetry.
-- Bounded processing: at most 250 comment threads, 2,000 characters and 256 text nodes per comment.
-- Mutation handling for progressively loaded and changed comment text, with coalesced scans.
-- Fail-open handling: storage read errors disable filtering; unexpected processing errors restore comment visibility.
-- Python reference engine aligned with TypeScript normalization and near-duplicate policy.
-- Product, architecture, privacy, threat model, detection policy, evaluation plan, research notes, roadmap, contributor and release documentation.
-- GitHub Actions CI matrix, weekly Dependabot updates and tag-triggered Chrome ZIP/GitHub Release workflow.
+- Criterion branding, double-chevron mark, and static project portal with Overview, Projects, Wiki, Research and About tabs.
+- WXT/React YouTube extension with first-run disclosure, Clean/Focus/Label only/Inspect/Off modes, local settings and reversible actions.
+- Bounded top-level comment reader with image alt-text extraction, external-host parsing and local YouTube redirect unwrapping.
+- Exact repetition across 250-comment batches using a page-session fingerprint index; first observed copy stays visible.
+- Near-repeat, emoji-present, repeated-emoji-sequence and promotional-link signals.
+- Python reference detector and offline classifier baseline with character n-grams, emoji/structure features and video-grouped validation.
+- Research source inventory and annotation guide; no raw comment corpus committed.
+- GitHub Actions extension, engine, research and static-site validation jobs.
 
-## Verified locally
+## Verification limitations
 
-- Python tests: 11 passed.
-- Python package compile check passed.
-- Strict TypeScript check for core and content script passed using a temporary declaration stub for WXT/Chrome APIs.
-- Compiled TypeScript detector runtime checks: 7 passed.
-- The full npm install could not be completed in this local environment; dependency-backed checks were run on GitHub Actions instead.
+- Live YouTube browser/DOM compatibility has not been validated in a real Chrome profile.
+- Real-browser network-panel verification is still required.
+- Dataset candidates have not been cleared for Criterion training; the 45K candidate includes automated labels and API-derived fields.
+- No validated modern human-labelled training set exists yet.
+- Static portal source is committed, but GitHub Pages is not known to be enabled or deployed.
+- Native GitHub Wiki is not enabled; the repository site contains a version-controlled Wiki tab instead.
+- No store release or version tag has been created.
 
-## Verified in GitHub Actions
+## Claims
 
-Push workflow run on commit `e7bd67a5ab096039b00f93a3932e1a7dbcb7578c` completed successfully:
-
-- Node.js 24 and 26: WXT preparation, TypeScript type-check, Vitest (2 test files), and production build passed.
-- Python 3.11, 3.12 and 3.13: all 11 pytest tests and compile checks passed.
-- Repository hygiene job passed.
-
-Run: https://github.com/Senzudan/Criterion/actions/runs/53101719085
-
-The corresponding pull-request workflow is being checked separately. This does not replace the local browser validation gates below.
-
-## Not verified / release gates
-
-- Live YouTube DOM compatibility, progressive loading and browser interactions in a real Chrome profile.
-- Network-panel confirmation in a real browser session that comment text is never transmitted.
-- Firefox compatibility.
-- Independent real-world benchmark performance, false-positive rate or recall.
-- Browser store policy review and publication readiness.
-
-HumanSignal is a heuristic content-pattern filter, not a validated bot detector. Do not claim real-world accuracy or identify accounts as automated.
-
-## Repository delivery
-
-The project is in `HumanSignal/` in `Senzudan/Criterion`, preserving the existing repository root MIT license. The active delivery is the open pull request against `main`; it has not been merged. No release tag or store publication has been created.
+No real-world precision, false-positive rate, recall, human-authenticity detection or AI-authorship detection is claimed. Synthetic fixtures and automated dataset labels are not a representative benchmark.

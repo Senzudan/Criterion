@@ -1,16 +1,24 @@
 # Criterion
 
-Engineering projects and research tools maintained by Senzudan.
+**Mission:** Bring the human internet back.  
+**Product promise:** Less repetitive noise. Every hidden comment explained and one click away.
+
+Criterion is a Senzudan project for explainable, local-first comment pattern review. It does not identify people as bots, score authenticity or judge opinions.
 
 ## Projects
 
-### [HumanSignal](HumanSignal/README.md)
+- [Criterion browser extension](HumanSignal/README.md) — local YouTube comment-pattern review with reversible controls.
+- [Criterion Research Lab](HumanSignal/research/README.md) — offline classifier baseline, source inventory, annotation and evaluation workflow.
+- [Criterion project portal](site/index.html) — Overview, Projects, Wiki, Research and About tabs.
 
-A privacy-first browser extension prototype that highlights repeated and promotional comment patterns while keeping analysis local, explainable and reversible.
+## Engineering docs
 
-- [Product and scope](HumanSignal/docs/PRODUCT_SPEC.md)
+- [Product specification](HumanSignal/docs/PRODUCT_SPEC.md)
+- [Detection policy](HumanSignal/docs/DETECTION_POLICY.md)
 - [Architecture](HumanSignal/docs/ARCHITECTURE.md)
-- [CI and release automation](HumanSignal/docs/CI_CD.md)
-- [Implementation status and verification limits](HumanSignal/docs/IMPLEMENTATION_STATUS.md)
+- [Data and evaluation plan](HumanSignal/docs/DATA_AND_EVALUATION.md)
+- [Research source review](HumanSignal/docs/RESEARCH_NOTES.md)
+- [CI/CD guide](HumanSignal/docs/CI_CD.md)
+- [Implementation status and known limitations](HumanSignal/docs/IMPLEMENTATION_STATUS.md)
 
-HumanSignal is a heuristic prototype, not a validated bot detector. Real-browser compatibility and independent accuracy evaluation remain release gates.
+Criterion's signals are content-pattern evidence, not proof of automation or AI authorship. No real-world accuracy claim is made until an independently labelled, rights-cleared evaluation supports it.

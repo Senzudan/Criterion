@@ -1,57 +1,66 @@
-# HumanSignal product specification
+# Criterion product specification
 
 **Owner:** Senzudan  
 **Mission:** Bring the human internet back.  
-**Product promise:** Less artificial noise. More human voices.
+**Product promise:** Less repetitive noise. Every hidden comment explained and one click away.
 
-## Problem
+## Problem and initial user
 
-Comment sections can be degraded by repetitive, deceptive, promotional and coordinated activity. A comment that looks unusual, uses AI assistance, contains a link, or expresses an unpopular opinion is not by itself evidence of automation. HumanSignal therefore detects observable content patterns, not people or beliefs.
+A person reading public YouTube comments wants repetitive clutter to take less attention while remaining able to inspect, show and restore every comment. Criterion detects observable content patterns, never people, identity, intent or viewpoint.
 
-## Initial user and job
+## MVP
 
-A person reading public YouTube comments wants obvious repetitive and promotional spam to take up less attention, while retaining the ability to inspect and restore anything HumanSignal changes.
+- Local analysis of rendered top-level YouTube comments only; replies are excluded.
+- Read text nodes and image alt text; read anchor destinations locally, never fetch them.
+- Detect exact repetition, conservative 3-word-shingle similarity, emoji-present cues, repeated emoji sequences, and promotional phrase plus external-link patterns.
+- Every comment containing a detected emoji receives a weak “emoji present” cue. A repeated identical 3+ emoji sequence across at least three comments receives a separate moderate group signal.
+- Explain every signal, keep a first-rendered example visible, and provide per-comment show/hide, “This was wrong”, and restore-all.
+- Process 250 comments per user-selected batch; text over 2,000 characters is skipped and left visible.
+- Keep settings and a local aggregate wrong-hide count in browser storage. Do not persist or transmit comment bodies, usernames, author IDs or browsing history.
+- Show a first-run disclosure and offer Clean, Focus, Label only, Inspect and Off modes.
 
-## MVP: YouTube browser extension
+## Reading modes
 
-### Included
+- **Clean (default):** collapse only strong duplicate/promotional patterns, only when the comment is outside the viewport and is not the first rendered example.
+- **Focus:** also collapse moderate patterns, by explicit user choice.
+- **Label only:** show explanations; never collapse automatically.
+- **Inspect:** show detailed evidence; never collapse automatically.
+- **Off:** restore comments, clear session state and leave the page untouched.
 
-- Local analysis of up to 250 currently rendered comment threads per scan.
-- Exact normalized repetition, conservative near-duplicate similarity and a narrow promotional-link signal.
-- Evidence labels with plain-language explanations.
-- Strong-only automatic collapsing by default; moderate threshold is an explicit user choice.
-- Per-comment show/hide and restore-all actions.
-- Local settings; no remote service, telemetry or comment upload.
-- Clear notice that signals are not proof of automation.
+Weak cues, including emoji presence, never trigger automatic collapsing in any mode. User-shown comments stay shown for the current video session.
 
-### Explicitly excluded
+## Rule contract
 
-- Declaring a person or account to be a bot.
-- Political, religious, identity, sentiment or viewpoint classification.
-- Account reputation scores, account blacklists or cross-site identity linking.
-- Automatic reporting, blocking, voting, replying or other platform actions.
-- Remote model calls, hidden telemetry or collection of private account data.
-- Claims of measured accuracy before representative evaluation.
+- Exact normalized same text: 2 copies = weak; 3–4 = moderate; 5+ = strong. Text must have at least 30 characters or six word-like segments.
+- Near-duplicate group of 2 = weak; 3+ = moderate; never strong by itself.
+- Emoji present = weak review cue only. Same emoji sequence in 3+ comments = moderate, never strong by itself.
+- Promotional phrase plus external host once = moderate; same phrase and host in 3+ comments = strong.
+- Link alone, emoji alone, short common phrases and viewpoint are not spam signals.
+- Exact-repeat grouping includes external link hosts so identical text with different destinations is not merged.
 
-## User experience
+Strength labels are policy tiers, not probabilities. Never emit bot, human, AI-authorship, identity or intent judgements.
 
-Default mode is a clean reading experience with strong signals collapsed and a visible explanation. Users can show any individual comment or restore all comments. Moderate signals are visible but not collapsed unless the user chooses the moderate threshold. Weak signals are never automatically collapsed.
+## Explicitly excluded
 
-## Detection contract
+- Human-vs-AI authorship scores or authenticity badges.
+- Political, religious, identity, demographic, sentiment or viewpoint classification.
+- Account reputation, blacklists, cross-site identity matching or public accusations.
+- Automatic reporting, blocking, voting, replying or other actions for the user.
+- Remote model calls, telemetry, hidden collection or comment-text uploads.
+- Training on YouTube API data without a compliance review for the intended derived use.
 
-The engine accepts plain comment text and opaque per-page IDs. It returns content-level signals with evidence descriptions and ordinal strength (`weak`, `moderate`, `strong`). Strength is a policy tier, not a calibrated probability. The engine must not emit `bot=true`, identity labels, or inferred intent.
+## Quality gates
 
-## Product quality gates
+1. The first rendered duplicate remains visible; render order is not claimed to be publish order.
+2. No comment already in the reader's viewport is automatically collapsed.
+3. A reader's show choice beats automated policy for the current video.
+4. Every collapse has an explanation and working restore action.
+5. Treat page text as untrusted input; render as text, never HTML.
+6. If settings, selectors or analysis fail, fail open.
+7. No comment text or link destination is sent to Criterion.
+8. No new browser permission without a documented need and review.
+9. Live browser validation, network/privacy review and representative held-out evaluation are release gates.
 
-1. Every automated collapse has a visible explanation and a working restore action.
-2. A benign link alone never triggers a flag.
-3. A single repeated pair is weak and stays visible by default.
-4. Untrusted text is rendered only as text, never HTML.
-5. Comment processing has explicit size and count bounds.
-6. No network request contains comment text.
-7. The extension's permissions are limited to storage and YouTube pages.
-8. Before public release, evaluate precision and false-positive rates on independently labelled, representative data, with language and topic slices.
+## Evidence and success measures
 
-## Success measures
-
-For the prototype: correctness of rules, successful restore actions, bounded processing time, zero comment-text network egress, and transparent evidence. For a later release: precision at the chosen filtering threshold, false-positive rate on benign comments, recall on labelled spam, calibration where probabilities are introduced, accessibility, and stability across YouTube layout changes. Do not set numeric performance targets until baseline data exists.
+Prototype success is bounded work, deterministic rules, a working restore path, zero comment-text network egress, accessibility and clear explanations. Later measures include precision at each mode, benign false-positive rate, spam recall, annotator agreement, confidence intervals, source/video slices, language/emoji-density slices and p95 processing time. No real-world accuracy claim is made from synthetic fixtures or automated labels.

@@ -2,42 +2,55 @@
 
 ## Data flow
 
-1. The YouTube adapter reads visible comment text from rendered comment elements.
-2. The adapter assigns page-lifetime opaque IDs with a `WeakMap`; it does not store usernames or comment bodies.
-3. The pure TypeScript detector normalizes text and computes content-level repetition and promotional-link signals.
-4. A small policy function decides whether a signal tier may collapse a comment.
-5. The UI adds a plain-text explanation and reversible show/hide controls.
+YouTube page → bounded adapter → text/alt-text/link extraction → page-session fingerprint index → pure detector → policy → explanation and reversible controls.
 
 ## Boundaries
 
-- Platform selectors and DOM mutation stay in the adapter.
-- Detection code has no browser APIs and does not mutate the page.
-- Detection returns evidence, not moderation actions or identity labels.
-- The UI never interprets a score as proof of automation.
-- No remote transmission, telemetry or comment-body persistence in the MVP.
+- Platform selectors, navigation hints, DOM observation, link parsing and rendering stay in the adapter.
+- The detector has no browser APIs and does not mutate the page.
+- The detector returns content evidence, not author labels or moderation actions.
+- Policy receives signal tiers, reading mode, viewport status, first-in-group status and user-shown override.
+- Page-provided text is rendered as text, never HTML.
+- The session index stores opaque IDs and hashed fingerprints, never comment bodies.
 
-## Safety limits
+## Extraction and privacy
 
-- At most 250 rendered comments per scan.
-- At most 2,000 characters and 256 text nodes per comment are read.
-- Untrusted comment text is inserted only as text, never HTML.
-- If a comment exceeds the text bound, it is left unflagged and visible.
-- Storage errors use a filtering-disabled fallback; other processing failures restore hidden comments and remove HumanSignal UI, leaving the page visible.
-- The adapter watches rendered comment text changes and coalesces overlapping scans.
-- IDs are page-scoped and held in a `WeakMap`.
+- Read top-level rendered comments only; replies are excluded.
+- Read text nodes and image alt text so platform-rendered emoji are not lost.
+- Read up to 20 anchor hrefs per comment and parse hosts locally. Unwrap YouTube redirect targets without requesting them.
+- No comment text or link destination is sent to Criterion.
+- Settings and aggregate wrong-hide count are kept in local browser storage only.
 
-## Current detection signals
+## Bounds and live updates
 
-- Exact normalized duplicates.
-- High token-overlap near-duplicates.
-- A narrow promotional-language-plus-external-link pattern.
+- At most 250 comment threads per user-selected batch.
+- At most 2,000 characters and 256 DOM nodes per comment.
+- Users explicitly move to the next 250 loaded top-level comments; the UI states the current batch and excludes replies.
+- Fingerprints are rechecked whenever a comment element is read. If YouTube reuses a DOM element for different text, old session grouping and user overrides for that element are cleared.
+- Video navigation clears session duplicate state and user overrides.
+- The session duplicate index retains at most 10,000 opaque IDs/fingerprints and no source text.
+- Mutation observation responds to rendered text edits and progressive loads; a rerun flag avoids dropping a page-change request while a scan is active.
 
-Signal strengths are ordinal policy tiers, not probabilities. A weak signal is never collapsed automatically. Strong-only is the default.
+## Detection signals
+
+- Exact repeated normalized wording above the six-word or 30-character floor.
+- Three-word-shingle overlap at Jaccard >= 0.85.
+- A weak emoji-present cue for every comment containing a detected emoji grapheme.
+- A moderate repeated-emoji-sequence signal when the same sequence appears across 3+ comments.
+- Promotional phrase combined with an external host.
+- External link hosts are part of exact-repeat grouping, so identical text with different destinations is not merged.
+
+Signal strengths are policy categories, not probabilities. Emoji cues never collapse a comment. Clean mode collapses strong patterns only; Focus mode optionally collapses moderate patterns. First rendered copies and comments in the viewport stay visible.
+
+## Fail-open behaviour
+
+If storage cannot be read, the extension falls back to Off. If selector, detector or rendering logic throws, all hidden comments are restored, Criterion annotations are removed and the page remains visible.
 
 ## Known limitations
 
-- The adapter relies on YouTube's current DOM structure and needs live browser compatibility testing.
-- Only currently rendered comments are analysed; this is not a full-video or cross-video view.
-- Similarity is lexical and can miss paraphrases or flag common wording.
+- The selectors have not been validated against a live current YouTube page in Chrome.
+- Only rendered top-level comments are considered; users advance batches manually.
+- Near-repeat matching is lexical and can group ordinary templates or miss paraphrases.
 - Promotional phrases are narrow and may miss scams or flag legitimate promotion.
-- No independently labelled real-world benchmark exists yet.
+- Repeated emoji can be a community meme or chant; it is not proof of coordination.
+- No independently labelled modern YouTube spam benchmark has been validated for Criterion.

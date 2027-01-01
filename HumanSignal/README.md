@@ -1,68 +1,68 @@
-# HumanSignal
+# Criterion
 
 **Bring the human internet back.**  
-*Less artificial noise. More human voices.*
+**Less repetitive noise. Every hidden comment explained and one click away.**
 
-HumanSignal is a privacy-first browser extension project that reduces repetitive and deceptive promotional noise in public comment sections while preserving legitimate speech. It detects observable content patterns, not people, identities or opinions.
+Criterion is a local-first browser extension project that surfaces repeated wording, repeated emoji sequences and promotional-link patterns in rendered YouTube top-level comments. It explains the evidence and makes every intervention reversible.
 
 ## Current prototype: YouTube
 
-The extension currently:
+- Clean, Focus, Label only, Inspect and Off reading modes.
+- Every comment containing a detected emoji receives a weak emoji-present review cue. This cue never collapses a comment.
+- A repeated identical 3+ emoji sequence across at least three comments gets a separate moderate group signal.
+- Exact-repeat thresholds: 2 = weak, 3–4 = moderate, 5+ = strong.
+- Near-duplicate groups of 3+ are moderate and never strong alone.
+- Promotional phrase plus external host once = moderate; repeated same phrase/host across 3+ comments = strong.
+- First rendered/observed copy stays visible. Comments already in the viewport are badged, not automatically collapsed.
+- Reads emoji text from image alt text and parses external link hosts locally without requesting destinations.
+- Top-level comments only; users advance through batches of 250 loaded comments. Replies are excluded.
+- Settings and wrong-hide aggregate count stay in local browser storage; comment bodies are not sent to a service.
+- Unexpected processing errors restore hidden comments and remove Criterion UI. Storage failures fall back to Off.
 
-- Analyses up to 250 currently rendered YouTube comment threads per scan.
-- Detects repeated normalized wording, high-overlap near-duplicates and a narrow promotional-link pattern.
-- Shows an explanation for each flagged comment.
-- Collapses only strong signals by default; moderate filtering is optional.
-- Provides per-comment show/hide and a restore-all action.
-- Stores user settings locally and does not send comment text to a service.
-- Bounds comment count, text length and text-node traversal to keep page-controlled input manageable. It fails open by restoring comment visibility if processing errors occur.
-
-This is a **heuristic content-pattern filter**, not a validated bot detector. It cannot prove automation, identify accounts or establish intent. The synthetic fixtures are not evidence of real-world accuracy.
+The detector identifies content patterns, not people, identity, intent, “human writing” or AI authorship. A weak emoji cue is not a spam verdict. The current heuristics have not been validated on a representative modern labelled YouTube dataset.
 
 ## Run the Python reference engine
 
-Requirements: Python 3.11+.
+Python 3.11+:
 
-```bash
-cd engine
-python -m pip install -e '.[test]'
-python -m pytest -q
-```
+    cd engine
+    python -m pip install -e '.[test]'
+    python -m pytest -q
 
 ## Run the browser extension
 
-Requirements: Node.js 24 or 26 and npm. Dependencies must be installed first.
+Node.js 24 or 26:
 
-```bash
-cd extension
-npm install
-npm run typecheck
-npm test
-npm run build
-```
+    cd extension
+    npm install
+    npm run typecheck
+    npm test
+    npm run build
 
-Load the generated `extension/.output/chrome-mv3` directory as an unpacked extension in Chrome. Open a YouTube video, expand comments and verify the current page layout. YouTube's DOM can change, so live compatibility must be checked before relying on it.
+Load extension/.output/chrome-mv3 as an unpacked extension in Chrome. Live YouTube DOM compatibility has not yet been verified; run the release checklist before depending on the extension.
 
-## Project structure
+## Research baseline
 
-- `extension/` — WXT, React and TypeScript browser extension.
-- `engine/` — small Python reference implementation and tests.
-- `evaluation/` — synthetic fixtures only; not a representative benchmark.
-- `docs/` — product spec, research notes, architecture, privacy, detection policy, threat model and roadmap.
+The offline research classifier is in research/train_classifier.py. It uses character TF-IDF n-grams, emoji/structure features, Logistic Regression and GroupKFold by video/source. It requires a reviewed rights-cleared local CSV and does not download comments or export a model. Read research/README.md and docs/DATA_AND_EVALUATION.md first.
 
-## Non-negotiable safety rules
+Do not run the supplied YouTube API collector or train on API-derived comments/metrics without a separate source-terms and YouTube API policy review. A public download or CC BY dataset card is not a complete permission check.
 
-1. Never classify an opinion or viewpoint as a bot.
-2. Never infer a person's identity or maintain account blacklists.
-3. Never report, block, reply to or vote on a user's behalf.
-4. Never treat AI-assisted writing as proof of spam or automation.
-5. Explain every flag and make every filtering action reversible.
-6. Keep processing local; no hidden telemetry or comment-text uploads.
-7. Fail open: if analysis fails, leave comments visible.
-8. Do not claim measured accuracy until independent evaluation supports it.
+## Structure
 
-See the [CI/CD guide](docs/CI_CD.md) for automated checks and tagged GitHub Releases. Read [the product specification](docs/PRODUCT_SPEC.md), [safe-code rules](docs/SAFE_CODE.md), [research notes](docs/RESEARCH_NOTES.md), [privacy policy](docs/PRIVACY.md) and [roadmap](docs/ROADMAP.md).
+- extension/ — WXT, React and TypeScript browser extension.
+- engine/ — Python reference detector.
+- research/ — offline classifier, dataset source inventory and labelling guide; no raw comments.
+- evaluation/ — synthetic fixtures only, not a representative benchmark.
+- docs/ — product, privacy, threat model, roadmap and release gates.
 
-## License
+## Non-negotiable rules
 
-Apache-2.0. See [LICENSE](LICENSE).
+1. Never label a person, account, viewpoint or authorship as bot/human/AI.
+2. Emoji presence alone must never collapse a comment.
+3. Keep a first rendered duplicate visible and do not collapse comments in the viewport.
+4. Explain every flag and make every action reversible.
+5. Keep processing local; no hidden telemetry or comment-text uploads.
+6. Fail open if processing or selectors break.
+7. Do not claim measured accuracy without a held-out, independently labelled evaluation.
+
+See docs/PRODUCT_SPEC.md, docs/DETECTION_POLICY.md, docs/SAFE_CODE.md, docs/PRIVACY.md, docs/THREAT_MODEL.md, docs/DATA_AND_EVALUATION.md and docs/RELEASE_CHECKLIST.md.
