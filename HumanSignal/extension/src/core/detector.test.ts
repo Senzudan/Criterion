@@ -1,86 +1,109 @@
 import { describe, expect, it } from "vitest";
-import { analyzeComments } from "./detector";
+import { analyzeComments, normalizeForMatch } from "./detector";
 import type { CommentRecord, DetectionResult } from "./types";
 
-function comment(id: string, text: string): CommentRecord {
-  return { id, text, element: {} as HTMLElement };
+function comment(id: string, text: string, linkHosts: string[] = []): CommentRecord {
+  return { id, text, linkHosts, element: {} as HTMLElement };
+}
+function first(results: DetectionResult[]): DetectionResult {
+  const value = results[0];
+  if (!value) throw new Error("Expected a detector result.");
+  return value;
 }
 
-function firstResult(results: DetectionResult[]): DetectionResult {
-  const result = results[0];
-  if (!result) throw new Error("Expected the detector to return a result");
-  return result;
-}
+describe("Criterion detector", () => {
+  it("does not count short common comments as exact repeats", () => {
+    const results = analyzeComments(Array.from({ length: 50 }, (_, i) => comment(String(i), "First")));
+    expect(results.every((result) => result.signals.every((signal) => signal.kind !== "exact-repeat"))).toBe(true);
+  });
 
-describe("analyzeComments", () => {
-  it("does not flag ordinary unique comments", () => {
+  it("uses the 6-word or 30-character floor", () => {
     const results = analyzeComments([
-      comment("a", "I liked the camera comparison in this review."),
-      comment("b", "The battery test was useful, thanks for including it."),
-    ]);
-    expect(results.every((result) => !result.suspicious)).toBe(true);
-  });
-
-  it("finds exact duplicates after normalizing case and whitespace", () => {
-    const results = analyzeComments([
-      comment("a", "This is a repeated comment with enough characters."),
-      comment("b", " THIS   IS A REPEATED COMMENT WITH ENOUGH CHARACTERS. "),
-    ]);
-    expect(firstResult(results).signals.map((signal) => signal.code)).toContain("duplicate");
-  });
-
-  it("marks a repeated cluster as strong only when several copies exist", () => {
-    const results = analyzeComments([
-      comment("a", "Amazing video, subscribe for more useful content today."),
-      comment("b", "Amazing video, subscribe for more useful content today."),
-      comment("c", "Amazing video, subscribe for more useful content today."),
-      comment("d", "Amazing video, subscribe for more useful content today."),
-    ]);
-    expect(firstResult(results).signals[0]?.strength).toBe("strong");
-  });
-
-  it("does not elevate one near-duplicate pair beyond weak evidence", () => {
-    const result = firstResult(analyzeComments([
-      comment("a", "The camera quality was excellent and the battery lasted throughout the entire test."),
-      comment("b", "The camera quality was excellent and the battery lasted throughout this entire test."),
-    ]));
-    expect(result.signals.every((signal) => signal.strength === "weak")).toBe(true);
-  });
-
-  it("flags promotional links as weak evidence rather than proof of automation", () => {
-    const result = firstResult(analyzeComments([comment("a", "Visit my channel and claim now https://example.test")]));
-    expect(result.signals[0]).toMatchObject({ code: "promotional_link", strength: "weak" });
-  });
-
-  it("does not treat a link by itself as suspicious", () => {
-    const result = firstResult(analyzeComments([comment("a", "Here is the documentation https://example.test/docs")]));
-    expect(result.suspicious).toBe(false);
-  });
-
-  it("does not compare a comment with another record sharing its id", () => {
-    const results = analyzeComments([
-      comment("same", "A sufficiently long comment that is intentionally repeated."),
-      comment("same", "A sufficiently long comment that is intentionally repeated."),
+      comment("a", "Happy New Year"),
+      comment("b", "Happy New Year"),
     ]);
     expect(results.every((result) => result.signals.length === 0)).toBe(true);
   });
 
-  it("normalizes Unicode compatibility forms before duplicate comparison", () => {
-    const results = analyzeComments([
-      comment("a", "Ａ full-width comment contains repeated characters."),
-      comment("b", "A full-width comment contains repeated characters."),
-    ]);
-    expect(firstResult(results).signals.map((signal) => signal.code)).toContain("duplicate");
+  it("normalizes zero-width characters and long character runs", () => {
+    expect(normalizeForMatch("He​lllllllo!!!!!")).toBe("Helllo!!!");
   });
 
-  it("bounds the number of comments processed", () => {
-    const comments = Array.from({ length: 260 }, (_, index) => comment(String(index), `Unique comment number ${index} with enough detail.`));
-    expect(analyzeComments(comments)).toHaveLength(250);
+  it("keeps the first rendered exact copy as the representative", () => {
+    const text = "This repeated comment contains enough words to pass the safety floor.";
+    const results = analyzeComments([comment("a", text), comment("b", text), comment("c", text)]);
+    expect(first(results).firstInGroup).toBe(true);
+    expect(results[1]?.firstInGroup).toBe(false);
+    expect(first(results).signals[0]?.strength).toBe("moderate");
   });
 
-  it("bounds text length before similarity work", () => {
-    const huge = "x".repeat(100_000);
-    const result = firstResult(analyzeComments([comment("huge", huge)]));
-    expect(result.signals).toHaveLength(0);
+  it("marks a five-copy group as strong", () => {
+    const text = "This repeated comment contains enough words to pass the safety floor.";
+    const results = analyzeComments(Array.from({ length: 5 }, (_, i) => comment(String(i), text)));
+    expect(first(results).signals[0]?.strength).toBe("strong");
+  });
+
+  it("adds a weak emoji-rich review cue without making it strong evidence", () => {
+    const result = first(analyzeComments([comment("a", "I loved this so much 😂😂😂✨✨")]));
+    expect(result.signals.some((signal) => signal.kind === "emoji-style" && signal.strength === "weak")).toBe(true);
+  });
+
+  it("detects a repeated emoji sequence across multiple comments", () => {
+    const messages = ["🔥🔥🔥🚀🚀🚀", "🔥🔥🔥🚀🚀🚀", "🔥🔥🔥🚀🚀🚀"];
+    const results = analyzeComments(messages.map((text, index) => comment(String(index), text)));
+    expect(first(results).signals.some((signal) => signal.kind === "emoji-pattern" && signal.strength === "moderate")).toBe(true);
+  });
+
+  it("does not treat a single emoji comment as suspicious", () => {
+    const result = first(analyzeComments([comment("a", "Great work 😊")]));
+    expect(result.signals.length).toBe(0);
+  });
+
+  it("requires an external link and promotional wording", () => {
+    const noLink = first(analyzeComments([comment("a", "Claim now and visit my channel")]));
+    const linkOnly = first(analyzeComments([comment("b", "The documentation is here", ["docs.example.org"])]));
+    expect(noLink.signals.length).toBe(0);
+    expect(linkOnly.signals.length).toBe(0);
+  });
+
+  it("treats one promotional link as moderate evidence", () => {
+    const result = first(analyzeComments([
+      comment("a", "Claim now and visit my channel", ["promo.example"]),
+    ]));
+    expect(result.signals.some((signal) => signal.kind === "promo-link" && signal.strength === "moderate")).toBe(true);
+  });
+
+  it("makes a repeated promotional host and phrase strong", () => {
+    const texts = ["Claim now at my channel", "Claim now at my channel", "Claim now at my channel"];
+    const results = analyzeComments(texts.map((text, i) => comment(String(i), text, ["promo.example"])));
+    expect(first(results).signals.find((signal) => signal.kind === "promo-link")?.strength).toBe("strong");
+  });
+
+  it("near-duplicate groups of three are moderate, never strong alone", () => {
+    const texts = [
+      "The camera quality was excellent and the battery lasted throughout the entire test today.",
+      "The camera quality was excellent and the battery lasted throughout this entire test today.",
+      "The camera quality was excellent and the battery lasted throughout the complete test today.",
+    ];
+    const results = analyzeComments(texts.map((text, i) => comment(String(i), text)));
+    expect(first(results).signals.some((signal) => signal.kind === "near-repeat" && signal.strength === "moderate")).toBe(true);
+    expect(results.every((result) => result.signals.filter((signal) => signal.kind === "near-repeat").every((signal) => signal.strength !== "strong"))).toBe(true);
+  });
+
+  it("bounds each analysis batch to 250 comments", () => {
+    const values = Array.from({ length: 260 }, (_, i) => comment(String(i), "Unique message with enough words for this test."));
+    expect(analyzeComments(values)).toHaveLength(250);
+  });
+
+  it("skips overlong text instead of comparing it", () => {
+    const result = first(analyzeComments([comment("huge", "x".repeat(2_001))]));
+    expect(result.skipped).toBe("too-long");
+    expect(result.signals.length).toBe(0);
+  });
+
+  it("does not make repeated evidence from duplicate adapter IDs", () => {
+    const text = "This repeated comment contains enough words to pass the safety floor.";
+    const results = analyzeComments([comment("same", text), comment("same", text)]);
+    expect(results.every((result) => result.signals.length === 0)).toBe(true);
   });
 });

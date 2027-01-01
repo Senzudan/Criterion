@@ -1,32 +1,39 @@
-export type SignalCode = "duplicate" | "near_duplicate" | "promotional_link";
+export type SignalKind = "exact-repeat" | "near-repeat" | "promo-link" | "emoji-pattern" | "emoji-style";
 export type SignalStrength = "weak" | "moderate" | "strong";
+export type ViewMode = "clean" | "focus" | "label-only" | "inspect" | "off";
+export type Decision = "show" | "badge" | "collapse";
 
 export interface CommentRecord {
   id: string;
   text: string;
+  linkHosts: string[];
   element: HTMLElement;
 }
 
 export interface DetectionSignal {
-  code: SignalCode;
-  explanation: string;
+  kind: SignalKind;
   strength: SignalStrength;
+  groupId?: string;
+  evidence: { code: string; count?: number; host?: string };
+  explanation: string;
 }
 
 export interface DetectionResult {
   commentId: string;
-  suspicious: boolean;
   signals: DetectionSignal[];
+  firstInGroup: boolean;
+  groupSize: number;
+  skipped?: "too-long";
 }
 
 export interface UserSettings {
-  enabled: boolean;
-  collapseThreshold: "moderate" | "strong";
+  viewMode: ViewMode;
   showLabels: boolean;
+  disclosureAccepted: boolean;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  enabled: true,
-  collapseThreshold: "strong",
+  viewMode: "clean",
   showLabels: true,
+  disclosureAccepted: false,
 };

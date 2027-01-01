@@ -1,27 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { shouldCollapse } from "./policy";
-import { DEFAULT_SETTINGS, type DetectionResult } from "./types";
+import { decideAction } from "./policy";
+import { DEFAULT_SETTINGS, type DetectionResult, type SignalStrength } from "./types";
 
-const result = (strength: "weak" | "moderate" | "strong"): DetectionResult => ({
+const result = (strength: SignalStrength, firstInGroup = false): DetectionResult => ({
   commentId: "c1",
-  suspicious: true,
-  signals: [{ code: "duplicate", explanation: "Repeated text", strength }],
+  signals: [{ kind: "exact-repeat", strength, evidence: { code: "exact-text-count", count: 5 }, explanation: "Repeated wording" }],
+  firstInGroup,
+  groupSize: 5,
 });
 
-describe("shouldCollapse", () => {
-  it("keeps weak signals visible even with moderate filtering", () => {
-    expect(shouldCollapse(result("weak"), { ...DEFAULT_SETTINGS, collapseThreshold: "moderate" })).toBe(false);
+describe("decision policy", () => {
+  it("collapses strong evidence in Clean mode when the copy is not first or in view", () => {
+    expect(decideAction(result("strong"), DEFAULT_SETTINGS, { inViewport: false, userShown: false })).toBe("collapse");
   });
-  it("keeps moderate signals visible at the default strong threshold", () => {
-    expect(shouldCollapse(result("moderate"), DEFAULT_SETTINGS)).toBe(false);
+  it("keeps the first group copy visible", () => {
+    expect(decideAction(result("strong", true), DEFAULT_SETTINGS, { inViewport: false, userShown: false })).toBe("badge");
   });
-  it("collapses strong signals at the default threshold", () => {
-    expect(shouldCollapse(result("strong"), DEFAULT_SETTINGS)).toBe(true);
+  it("never auto-collapses a comment in the viewport", () => {
+    expect(decideAction(result("strong"), DEFAULT_SETTINGS, { inViewport: true, userShown: false })).toBe("badge");
   });
-  it("collapses moderate signals when the user selects the moderate threshold", () => {
-    expect(shouldCollapse(result("moderate"), { ...DEFAULT_SETTINGS, collapseThreshold: "moderate" })).toBe(true);
+  it("respects a user-shown override", () => {
+    expect(decideAction(result("strong"), DEFAULT_SETTINGS, { inViewport: false, userShown: true })).toBe("badge");
   });
-  it("never collapses comments when filtering is disabled", () => {
-    expect(shouldCollapse(result("strong"), { ...DEFAULT_SETTINGS, enabled: false })).toBe(false);
+  it("only collapses moderate evidence in explicit Focus mode", () => {
+    expect(decideAction(result("moderate"), { ...DEFAULT_SETTINGS, viewMode: "focus" }, { inViewport: false, userShown: false })).toBe("collapse");
+    expect(decideAction(result("moderate"), DEFAULT_SETTINGS, { inViewport: false, userShown: false })).toBe("badge");
+  });
+  it("label-only and inspect do not collapse", () => {
+    for (const viewMode of ["label-only", "inspect"] as const) {
+      expect(decideAction(result("strong"), { ...DEFAULT_SETTINGS, viewMode }, { inViewport: false, userShown: false })).toBe("badge");
+    }
+  });
+  it("Off leaves the page untouched", () => {
+    expect(decideAction(result("strong"), { ...DEFAULT_SETTINGS, viewMode: "off" }, { inViewport: false, userShown: false })).toBe("show");
   });
 });
