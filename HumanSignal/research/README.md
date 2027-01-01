@@ -46,3 +46,8 @@ The flag is an operator reminder, not legal permission. Scores are decision-func
 ## Compact extension data pack
 
 The extension bundles only the short, versioned vocabulary in extension/src/core/pattern-pack.ts, with a 2 KiB serialized budget. The hand-authored 32-row synthetic regression fixture lives outside the extension build in HumanSignal/evaluation and is not training data or a benchmark.
+
+
+## Curated evaluation reference
+
+A separate 866-row minimised audit reference and a 120-row second-review queue now live in HumanSignal/data. Use the reviewer-limited source labels only for historical validation, not as modern ground truth. The train portion contains only 11 audit-flag rows. Keep the validation and test video groups untouched; the local annotation workbench is described in HumanSignal/data/README.md.

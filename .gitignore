@@ -1,0 +1,23 @@
+# Local annotation exports and reviewer workspaces
+/labels/
+/reviewer-exports/
+/private-data/
+/HumanSignal/data/labels/
+/HumanSignal/data/reviewer-exports/
+/HumanSignal/data/private-data/
+
+# Reviewer/adjudication files are local-only
+*.reviewer.csv
+*.adjudicator.csv
+*.merged.csv
+*.adjudicated.csv
+*.xlsx
+*.xls
+*.sqlite
+
+# Python and local tooling
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+.DS_Store

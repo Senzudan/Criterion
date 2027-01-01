@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "dataset_id": "criterion-youtube-single-review-audit-v1",
+  "created_utc": "2027-01-01",
+  "purpose": "Historical single-reviewer audit reference and independent second-review pilot.",
+  "license": "CC BY 4.0",
+  "attribution": [
+    "Alberto, T. & Lochter, J. (2015). YouTube Spam Collection [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C58885",
+    "Prit Raithatha, yt-comment-spam, audited labels and review decisions under policy v1.1. https://github.com/PritRai75/yt-comment-spam"
+  ],
+  "sources": {
+    "original_dataset": "https://archive.ics.uci.edu/dataset/380/youtube+spam+collection",
+    "audit_dataset": "https://huggingface.co/datasets/PritRai75/youtube-spam-collection-audited",
+    "audit_code_and_policy": "https://github.com/PritRai75/yt-comment-spam/tree/513b1aeab22b88fea57322de7a94b68b793deadd"
+  },
+  "pinned_audit_source": {
+    "repository": "PritRai75/yt-comment-spam",
+    "commit": "513b1aeab22b88fea57322de7a94b68b793deadd",
+    "files": [
+      "release/huggingface/data/train.csv",
+      "release/huggingface/data/validation.csv",
+      "release/huggingface/data/test.csv"
+    ]
+  },
+  "source_scope": {
+    "comments_in_source": 1956,
+    "videos": 5,
+    "collection_period": "2013-2015",
+    "languages": [
+      "English"
+    ]
+  },
+  "audit_method": {
+    "reviewer_count": 1,
+    "policy_version": "1.1",
+    "policy_date": "2026-11-25",
+    "reviewed_rows": 866,
+    "definite_review_labels": 865,
+    "warning": "One reviewer also wrote the policy. This is not independent multi-annotator ground truth.",
+    "safety_withheld_rows": 3
+  },
+  "counts": {
+    "review_labels": {
+      "Spam": 576,
+      "Benign": 289,
+      "Unsure": 1
+    },
+    "review_subtypes": {
+      "self_promotion": 304,
+      "not_spam": 289,
+      "link": 51,
+      "bulk": 159,
+      "scam": 62,
+      "unsure": 1
+    },
+    "evaluation_roles": {
+      "train_audit_flags_only": 11,
+      "validation": 274,
+      "test": 581
+    },
+    "text_redactions": {
+      "url_path_removed": 69,
+      "phone": 8,
+      "sensitive_language": 16,
+      "content_withheld_safety_filter": 3,
+      "handle": 1
+    },
+    "scoring_eligible_by_role": {
+      "train_audit_flags_only": 11,
+      "validation": 273,
+      "test": 579
+    }
+  },
+  "annotation_queue": {
+    "file": "review_queue.csv",
+    "rows": 120,
+    "language": "English",
+    "labels_included": false,
+    "purpose": "Label-hidden second-review pilot; give the same queue independently to two reviewers and keep exports separate.",
+    "caution": "Original labels are public in the upstream source; this file omits labels but is not cryptographically blinded."
+  },
+  "data_minimisation": [
+    "Author names and comment IDs removed.",
+    "Record IDs identify a source row within a video, not an author.",
+    "URLs reduced to host-only markers; paths, query strings and fragments removed.",
+    "Email addresses, phone-like strings and @handles redacted.",
+    "A narrow set of sensitive terms replaced with [REDACTED]."
+  ],
+  "limitations": [
+    "Five music-video threads; English; comments collected during 2013-2015.",
+    "One reviewer performed the audit and wrote the policy; no second labeller.",
+    "The training split contains only 11 review-flagged rows and is not representative training data.",
+    "Validation rows come from one video; test rows come from two videos.",
+    "Labels describe comment-level spam under one written policy, not identity, bot status or authorship."
+  ],
+  "scoring": {
+    "eligible_rows": 863,
+    "excluded_rows": 3,
+    "excluded_reason": "Sensitive comment text is withheld from the public repository snapshot and excluded from text-based scoring.",
+    "eligible_binary_test_rows": 578,
+    "eligible_binary_validation_rows": 273
+  }
+}
