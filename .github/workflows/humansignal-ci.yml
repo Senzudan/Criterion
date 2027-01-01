@@ -1,4 +1,4 @@
-name: CI
+name: Criterion CI
 
 on:
   push:
@@ -63,20 +63,69 @@ jobs:
       - name: Compile package
         run: python -m compileall -q HumanSignal/engine/humansignal
 
+  research:
+    name: Research classifier checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: HumanSignal/research/requirements.txt
+      - name: Install research dependencies
+        run: python -m pip install -r HumanSignal/research/requirements.txt
+      - name: Run classifier utility tests
+        working-directory: HumanSignal/research
+        run: python -m pytest -q
+      - name: Compile research scripts
+        run: python -m compileall -q HumanSignal/research
+
+  site-validation:
+    name: Static site validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check JavaScript syntax
+        run: node --check site/app.js
+      - name: Validate portal assets and tabs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s site/index.html
+          test -s site/styles.css
+          test -s site/app.js
+          test -s site/assets/criterion-mark.svg
+          grep -q 'data-route="projects"' site/index.html
+          grep -q 'data-route="wiki"' site/index.html
+          grep -q 'id:"criterion-extension"' site/app.js
+          grep -q 'id:"criterion-research"' site/app.js
+
   repository-hygiene:
     name: Repository hygiene
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Reject generated and local-only files
+      - name: Reject generated, private and local-only files
         shell: bash
         run: |
           set -euo pipefail
-          if find HumanSignal -type d \( -name node_modules -o -name .pytest_cache -o -name __pycache__ \) -print -quit | grep -q .; then
+          if find HumanSignal site -type d \( -name node_modules -o -name .pytest_cache -o -name __pycache__ \) -print -quit | grep -q .; then
             echo 'Generated dependency/cache directories must not be committed.'
             exit 1
           fi
-          if find HumanSignal -type f \( -name '*.pyc' -o -name '.DS_Store' \) -print -quit | grep -q .; then
-            echo 'Generated local files must not be committed.'
+          if find HumanSignal site -type f \( -name '*.pyc' -o -name '.DS_Store' -o -name '*.csv' -o -name '*.jsonl' -o -name '*.jsonl.gz' \) -print -quit | grep -q .; then
+            echo 'Raw data exports and generated local files must not be committed.'
+            exit 1
+          fi
+          if grep -R -n -E 'chatgpt|openai|codex|co-authored-by' --exclude-dir=node_modules HumanSignal site .github README.md; then
+            echo 'Unexpected tool attribution or co-author trailer found.'
             exit 1
           fi
