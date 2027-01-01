@@ -1,7 +1,8 @@
 {
   "extends": "./.wxt/tsconfig.json",
   "compilerOptions": {
-    "types": ["wxt/client", "vitest/globals"],
+    "types": ["wxt/client", "vitest/globals", "chrome"],
+    "jsx": "react-jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true

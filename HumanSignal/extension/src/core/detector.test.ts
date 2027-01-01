@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { analyzeComments } from "./detector";
-import type { CommentRecord } from "./types";
+import type { CommentRecord, DetectionResult } from "./types";
 
 function comment(id: string, text: string): CommentRecord {
   return { id, text, element: {} as HTMLElement };
+}
+
+function firstResult(results: DetectionResult[]): DetectionResult {
+  const result = results[0];
+  if (!result) throw new Error("Expected the detector to return a result");
+  return result;
 }
 
 describe("analyzeComments", () => {
@@ -20,7 +26,7 @@ describe("analyzeComments", () => {
       comment("a", "This is a repeated comment with enough characters."),
       comment("b", " THIS   IS A REPEATED COMMENT WITH ENOUGH CHARACTERS. "),
     ]);
-    expect(results[0].signals.map((signal) => signal.code)).toContain("duplicate");
+    expect(firstResult(results).signals.map((signal) => signal.code)).toContain("duplicate");
   });
 
   it("marks a repeated cluster as strong only when several copies exist", () => {
@@ -30,24 +36,24 @@ describe("analyzeComments", () => {
       comment("c", "Amazing video, subscribe for more useful content today."),
       comment("d", "Amazing video, subscribe for more useful content today."),
     ]);
-    expect(results[0].signals[0].strength).toBe("strong");
+    expect(firstResult(results).signals[0]?.strength).toBe("strong");
   });
 
   it("does not elevate one near-duplicate pair beyond weak evidence", () => {
-    const [result] = analyzeComments([
+    const result = firstResult(analyzeComments([
       comment("a", "The camera quality was excellent and the battery lasted throughout the entire test."),
       comment("b", "The camera quality was excellent and the battery lasted throughout this entire test."),
-    ]);
+    ]));
     expect(result.signals.every((signal) => signal.strength === "weak")).toBe(true);
   });
 
   it("flags promotional links as weak evidence rather than proof of automation", () => {
-    const [result] = analyzeComments([comment("a", "Visit my channel and claim now https://example.test")]);
+    const result = firstResult(analyzeComments([comment("a", "Visit my channel and claim now https://example.test")]));
     expect(result.signals[0]).toMatchObject({ code: "promotional_link", strength: "weak" });
   });
 
   it("does not treat a link by itself as suspicious", () => {
-    const [result] = analyzeComments([comment("a", "Here is the documentation https://example.test/docs")]);
+    const result = firstResult(analyzeComments([comment("a", "Here is the documentation https://example.test/docs")]));
     expect(result.suspicious).toBe(false);
   });
 
@@ -66,7 +72,7 @@ describe("analyzeComments", () => {
 
   it("bounds text length before similarity work", () => {
     const huge = "x".repeat(100_000);
-    const [result] = analyzeComments([comment("huge", huge)]);
+    const result = firstResult(analyzeComments([comment("huge", huge)]));
     expect(result.signals).toHaveLength(0);
   });
 });
