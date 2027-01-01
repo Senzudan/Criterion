@@ -9,6 +9,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from build_dataset import contains_queue_safety_exclusion
+
 HERE = Path(__file__).parent
 EXPECTED_ROWS = 866
 EXPECTED_LABELS = {"Spam": 576, "Benign": 289, "Unsure": 1}
@@ -106,12 +108,7 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
     excluded = [row for row in records if not row["scoring_eligible"]]
     if len(excluded) != manifest.get("audit_method", {}).get("safety_withheld_rows"):
         raise ValueError("Safety withholding count differs from manifest.")
-    safety_patterns = (
-        re.compile(r"\b(?:suicid(?:e|al)|self[- ]harm|kill myself|end my life|want to die|cut myself)\b", re.IGNORECASE),
-        re.compile(r"\b(?:murder|kill you|shoot you|bomb|stab|torture|behead)\b", re.IGNORECASE),
-        re.compile(r"\b(?:nigger|faggot|retard)\b", re.IGNORECASE),
-    )
-    if any(pattern.search(row["content"]) for row in queue for pattern in safety_patterns):
+    if any(contains_queue_safety_exclusion(row["content"]) for row in queue):
         raise ValueError("Review queue contains content excluded by the safety filter.")
 
     return {
