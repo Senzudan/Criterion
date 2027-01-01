@@ -29,9 +29,9 @@
     "Bot identity or human-versus-AI authorship"
   ],
   "counts": {
-    "Spam": 40,
+    "Spam": 38,
     "Benign": 63,
-    "Unsure": 17
+    "Unsure": 19
   },
   "record_count": 120,
   "contains_comment_text": false,
@@ -1032,17 +1032,17 @@
       "source_group": "Psy",
       "language": "en",
       "content_sha256": "52611e8dbb25e9096ffbe1aceca932be036b58954a6954501042578f795e163b",
-      "label": "Spam",
+      "label": "Unsure",
       "reason_codes": [
-        "off_platform_contact"
+        "language_uncertain"
       ],
-      "confidence_band": "high",
-      "rationale": "Uses a short external-platform link with a request to join or follow.",
+      "confidence_band": "low",
+      "rationale": "The sanitised comment contains only a link and a short request; the destination and intended action are not established.",
       "self_review": {
         "method": "same_model_adversarial_false_positive_check",
         "status": "completed",
-        "outcome": "confirmed",
-        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+        "outcome": "retained_unsure",
+        "note": "Rechecked for a plausible ordinary or relevant-link reading; the available text does not establish promotional intent."
       }
     },
     {
@@ -1158,17 +1158,17 @@
       "source_group": "Psy",
       "language": "en",
       "content_sha256": "a0a35f574546188b1d0e4eb2a5f81df453e30510b342039114cb3cd6f7a96637",
-      "label": "Spam",
+      "label": "Unsure",
       "reason_codes": [
-        "financial_solicitation"
+        "language_uncertain"
       ],
-      "confidence_band": "medium",
-      "rationale": "Standalone referral-style link to an unrelated financial service.",
+      "confidence_band": "low",
+      "rationale": "The sanitised comment contains only a link; its destination and purpose are not available in the review text.",
       "self_review": {
         "method": "same_model_adversarial_false_positive_check",
         "status": "completed",
-        "outcome": "confirmed",
-        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+        "outcome": "retained_unsure",
+        "note": "Rechecked for a plausible ordinary or relevant-link reading; the available text does not establish promotional intent."
       }
     },
     {
