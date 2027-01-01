@@ -133,7 +133,7 @@ jobs:
             echo 'Raw data exports and generated local files must not be committed.'
             exit 1
           fi
-          if grep -R -n -E 'chatgpt|openai|codex|co-authored-by' --exclude-dir=node_modules HumanSignal site .github README.md; then
+          if grep -R -n -E 'chatgpt|openai|codex|co-authored-by' --exclude-dir=node_modules --exclude=humansignal-ci.yml HumanSignal site .github README.md; then
             echo 'Unexpected tool attribution or co-author trailer found.'
             exit 1
           fi
