@@ -14,7 +14,7 @@ The workflow runs on every branch push and pull request with read-only repositor
 
 ## Release automation
 
-A tag named humansignal-vX.Y.Z runs the extension package and GitHub Release workflow. The archive is a Chrome extension ZIP; it does not publish to the Chrome Web Store, deploy a backend or upload comment data. A store submission remains a separate reviewed process. Rename the tag convention in a future release cycle to criterion-vX.Y.Z once the legacy workflow file is retired.
+A tag named criterion-vX.Y.Z runs the extension package and GitHub Release workflow. The archive is a Chrome extension ZIP; it does not publish to the Chrome Web Store, deploy a backend or upload comment data. A store submission remains a separate reviewed process. Rename the tag convention in a future release cycle to criterion-vX.Y.Z once the legacy workflow file is retired.
 
 ## Static project portal
 

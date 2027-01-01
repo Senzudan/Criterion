@@ -1,9 +1,9 @@
-name: HumanSignal Release
+name: Criterion Release
 
 on:
   push:
     tags:
-      - 'humansignal-v*'
+      - 'criterion-v*'
 
 permissions:
   contents: read
@@ -39,7 +39,7 @@ jobs:
       - name: Upload extension artifact
         uses: actions/upload-artifact@v7
         with:
-          name: humansignal-chrome-${{ github.ref_name }}
+          name: criterion-chrome-${{ github.ref_name }}
           path: HumanSignal/extension/.output/*.zip
           if-no-files-found: error
           retention-days: 30
@@ -54,7 +54,7 @@ jobs:
       - name: Download extension package
         uses: actions/download-artifact@v8
         with:
-          name: humansignal-chrome-${{ github.ref_name }}
+          name: criterion-chrome-${{ github.ref_name }}
           path: release-assets
       - name: Create GitHub Release
         env:
