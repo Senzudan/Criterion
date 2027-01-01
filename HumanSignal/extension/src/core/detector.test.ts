@@ -1,78 +1,149 @@
 import { describe, expect, it } from "vitest";
-import { analyzeComments } from "./detector";
+import { analyzeComments, normalizeForMatch } from "./detector";
 import type { CommentRecord, DetectionResult } from "./types";
 
-function comment(id: string, text: string): CommentRecord {
-  return { id, text, element: {} as HTMLElement };
+function comment(id: string, text: string, linkHosts: string[] = []): CommentRecord {
+  return { id, text, linkHosts, element: {} as HTMLElement };
 }
 
-function firstResult(results: DetectionResult[]): DetectionResult {
-  const result = results[0];
-  if (!result) throw new Error("Expected the detector to return a result");
-  return result;
+function first(results: DetectionResult[]): DetectionResult {
+  const value = results[0];
+  if (!value) throw new Error("Expected a detector result.");
+  return value;
 }
 
-describe("analyzeComments", () => {
-  it("does not flag ordinary unique comments", () => {
-    const results = analyzeComments([
-      comment("a", "I liked the camera comparison in this review."),
-      comment("b", "The battery test was useful, thanks for including it."),
-    ]);
-    expect(results.every((result) => !result.suspicious)).toBe(true);
+const nearCopies = [
+  "This camera review compares real world performance across daylight and indoor conditions and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization microphone clarity motion handling low light performance portrait separation exposure consistency dynamic range video sharpness frame pacing autofocus transitions skin tones white balance rolling shutter storage usage and sustained recording limits. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
+  "This camera review compares real world performance across sunlight and indoor conditions and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization microphone clarity motion handling low light performance portrait separation exposure consistency dynamic range video sharpness frame pacing autofocus transitions skin tones white balance rolling shutter storage usage and sustained recording limits. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
+  "This camera review compares real world performance across overcast and indoor conditions and records image detail color balance noise battery life charging speed thermal behaviour focus accuracy stabilization microphone clarity motion handling low light performance portrait separation exposure consistency dynamic range video sharpness frame pacing autofocus transitions skin tones white balance rolling shutter storage usage and sustained recording limits. The test sequence follows the same route under similar lighting conditions for every device to make comparisons repeatable and useful for readers planning an upgrade today.",
+];
+
+describe("Criterion detector", () => {
+  it("does not count short common comments as exact repeats", () => {
+    const results = analyzeComments(Array.from({ length: 50 }, (_, i) => comment(String(i), "First")));
+    expect(results.every((result) => result.signals.every((signal) => signal.kind !== "exact-repeat"))).toBe(true);
   });
 
-  it("finds exact duplicates after normalizing case and whitespace", () => {
-    const results = analyzeComments([
-      comment("a", "This is a repeated comment with enough characters."),
-      comment("b", " THIS   IS A REPEATED COMMENT WITH ENOUGH CHARACTERS. "),
-    ]);
-    expect(firstResult(results).signals.map((signal) => signal.code)).toContain("duplicate");
+  it("uses the 6-word or 30-character floor", () => {
+    const results = analyzeComments([comment("a", "Happy New Year"), comment("b", "Happy New Year")]);
+    expect(results.every((result) => result.signals.every((signal) => signal.kind !== "exact-repeat"))).toBe(true);
   });
 
-  it("marks a repeated cluster as strong only when several copies exist", () => {
-    const results = analyzeComments([
-      comment("a", "Amazing video, subscribe for more useful content today."),
-      comment("b", "Amazing video, subscribe for more useful content today."),
-      comment("c", "Amazing video, subscribe for more useful content today."),
-      comment("d", "Amazing video, subscribe for more useful content today."),
-    ]);
-    expect(firstResult(results).signals[0]?.strength).toBe("strong");
+  it("normalizes zero-width characters and long character runs", () => {
+    expect(normalizeForMatch("He\u200Blllllllo!!!!!")).toBe("helllo!!!");
   });
 
-  it("does not elevate one near-duplicate pair beyond weak evidence", () => {
-    const result = firstResult(analyzeComments([
-      comment("a", "The camera quality was excellent and the battery lasted throughout the entire test."),
-      comment("b", "The camera quality was excellent and the battery lasted throughout this entire test."),
-    ]));
+  it("keeps the first rendered exact copy as the representative", () => {
+    const text = "This repeated comment contains enough words to pass the safety floor.";
+    const results = analyzeComments([comment("a", text), comment("b", text), comment("c", text)]);
+    expect(first(results).firstInGroup).toBe(true);
+    expect(results[1]?.firstInGroup).toBe(false);
+    expect(first(results).signals.find((signal) => signal.kind === "exact-repeat")?.strength).toBe("moderate");
+  });
+
+  it("marks a five-copy exact group as strong", () => {
+    const text = "This repeated comment contains enough words to pass the safety floor.";
+    const results = analyzeComments(Array.from({ length: 5 }, (_, i) => comment(String(i), text)));
+    expect(first(results).signals.find((signal) => signal.kind === "exact-repeat")?.strength).toBe("strong");
+  });
+
+  it("flags every emoji-bearing comment with a weak style cue", () => {
+    const one = first(analyzeComments([comment("one", "Great work 😊")]));
+    const cluster = first(analyzeComments([comment("two", "I loved this so much 😂😂😂✨✨")]));
+    expect(one.signals.some((signal) => signal.kind === "emoji-style" && signal.strength === "weak")).toBe(true);
+    expect(cluster.signals.some((signal) => signal.kind === "emoji-style" && signal.strength === "weak")).toBe(true);
+  });
+
+  it("detects a repeated emoji sequence inside longer comments", () => {
+    const messages = [
+      "That was an excellent explanation 🔥🔥🔥🚀🚀🚀 thanks for sharing the full test.",
+      "I enjoyed the examples 🔥🔥🔥🚀🚀🚀 and the details were useful.",
+      "This was clear 🔥🔥🔥🚀🚀🚀 and helpful for beginners.",
+    ];
+    const results = analyzeComments(messages.map((text, index) => comment(String(index), text)));
+    expect(first(results).signals.some((signal) => signal.kind === "emoji-pattern" && signal.strength === "moderate")).toBe(true);
+  });
+
+  it("does not turn an emoji cue into an automatic strong signal", () => {
+    const result = first(analyzeComments([comment("a", "Great work 😊")]));
     expect(result.signals.every((signal) => signal.strength === "weak")).toBe(true);
   });
 
-  it("flags promotional links as weak evidence rather than proof of automation", () => {
-    const result = firstResult(analyzeComments([comment("a", "Visit my channel and claim now https://example.test")]));
-    expect(result.signals[0]).toMatchObject({ code: "promotional_link", strength: "weak" });
+  it("requires promotional wording and an external link", () => {
+    const noLink = first(analyzeComments([comment("a", "Claim now and visit my channel")]));
+    const linkOnly = first(analyzeComments([comment("b", "The documentation is here", ["docs.example.org"])]));
+    expect(noLink.signals.length).toBe(0);
+    expect(linkOnly.signals.length).toBe(0);
   });
 
-  it("does not treat a link by itself as suspicious", () => {
-    const result = firstResult(analyzeComments([comment("a", "Here is the documentation https://example.test/docs")]));
-    expect(result.suspicious).toBe(false);
+  it("treats one promotional link as moderate evidence", () => {
+    const result = first(analyzeComments([comment("a", "Claim now and visit my channel", ["promo.example"])]));
+    expect(result.signals.some((signal) => signal.kind === "promo-link" && signal.strength === "moderate")).toBe(true);
   });
 
-  it("does not compare a comment with another record sharing its id", () => {
-    const results = analyzeComments([
-      comment("same", "A sufficiently long comment that is intentionally repeated."),
-      comment("same", "A sufficiently long comment that is intentionally repeated."),
-    ]);
+  it("makes repeated promotional host and phrase evidence strong", () => {
+    const text = "Claim now at my channel";
+    const results = analyzeComments([0, 1, 2].map((i) => comment(String(i), text, ["promo.example"])));
+    expect(first(results).signals.find((signal) => signal.kind === "promo-link")?.strength).toBe("strong");
+  });
+
+  it("near-duplicate groups of three are moderate, never strong alone", () => {
+    const results = analyzeComments(nearCopies.map((text, index) => comment(String(index), text)));
+    expect(first(results).signals.some((signal) => signal.kind === "near-repeat" && signal.strength === "moderate")).toBe(true);
+    expect(results.every((result) => result.signals.filter((signal) => signal.kind === "near-repeat").every((signal) => signal.strength !== "strong"))).toBe(true);
+  });
+
+  it("bounds each analysis batch to 250 comments", () => {
+    const values = Array.from({ length: 260 }, (_, i) => comment(String(i), "Unique message with enough words for this test."));
+    expect(analyzeComments(values)).toHaveLength(250);
+  });
+
+  it("skips overlong text instead of comparing it", () => {
+    const result = first(analyzeComments([comment("huge", "x".repeat(2_001))]));
+    expect(result.skipped).toBe("too-long");
+    expect(result.signals.length).toBe(0);
+  });
+
+  it("does not make repeated evidence from duplicate adapter IDs", () => {
+    const text = "This repeated comment contains enough words to pass the safety floor.";
+    const results = analyzeComments([comment("same", text), comment("same", text)]);
     expect(results.every((result) => result.signals.length === 0)).toBe(true);
   });
 
-  it("bounds the number of comments processed", () => {
-    const comments = Array.from({ length: 260 }, (_, index) => comment(String(index), `Unique comment number ${index} with enough detail.`));
-    expect(analyzeComments(comments)).toHaveLength(250);
+  it("does not group identical wording when external link destinations differ", () => {
+    const text = "This repeated comment contains enough words to pass the safety floor.";
+    const results = analyzeComments([
+      comment("a", text, ["first.example"]),
+      comment("b", text, ["second.example"]),
+    ]);
+    expect(results.every((result) => !result.signals.some((signal) => signal.kind === "exact-repeat"))).toBe(true);
+  });
+  it("detects a link-free financial ticker pitch with a call to action", () => {
+    const result = first(analyzeComments([comment("a", "Buy SPX85K token now for huge crypto profits")]));
+    expect(result.signals.some((signal) => signal.kind === "campaign-solicitation" && signal.strength === "moderate")).toBe(true);
   });
 
-  it("bounds text length before similarity work", () => {
-    const huge = "x".repeat(100_000);
-    const result = firstResult(analyzeComments([comment("huge", huge)]));
-    expect(result.signals).toHaveLength(0);
+  it("detects an obfuscated WhatsApp invitation without a URL", () => {
+    const result = first(analyzeComments([comment("a", "Join my WһatsApp group for trading signals")]));
+    expect(result.signals.some((signal) => signal.kind === "campaign-solicitation")).toBe(true);
   });
+
+  it("does not flag ordinary crypto discussion or a ticker alone", () => {
+    const results = analyzeComments([
+      comment("a", "Crypto markets were volatile today and I enjoyed the discussion."),
+      comment("b", "SPX85K")
+    ]);
+    expect(results.every((result) => result.signals.every((signal) => signal.kind !== "campaign-solicitation"))).toBe(true);
+  });
+
+  it("raises repeated link-free campaign patterns to strong evidence", () => {
+    const messages = [
+      "Buy SPX85K token now for huge crypto profits",
+      "Invest in SPX85K coin today for huge returns",
+      "Join the SPX85K token opportunity and buy now"
+    ];
+    const results = analyzeComments(messages.map((text, index) => comment(String(index), text)));
+    expect(results[0]?.signals.some((signal) => signal.kind === "campaign-solicitation" && signal.strength === "strong")).toBe(true);
+  });
+
 });

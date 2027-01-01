@@ -1,39 +1,28 @@
 # Implementation status
 
-Status snapshot: 2027-01-01.
+Snapshot: 2027-01-01. Check the current GitHub Actions run on the pull request for authoritative status of the latest revision.
 
-## Implemented in this workspace
+## Implemented in the source branch
 
-- YouTube-targeted WXT browser extension source.
-- Local TypeScript detector for exact duplicates, lexical near-duplicates and narrow promotional-link patterns.
-- Strong-only default collapse policy and optional moderate threshold.
-- Explanation labels, per-comment restore and restore-all UI.
-- Local settings in browser extension storage.
-- Bounded processing: at most 250 comment threads, 2,000 text characters and 256 text nodes per comment.
-- Python reference detector and tests, aligned with TypeScript near-duplicate scoring.
-- Fail-open content-script error handling and bounded DOM text extraction.
-- GitHub Actions CI matrix for Node.js 24/26 and Python 3.11/3.12/3.13.
-- Tagged GitHub Release workflow for validated Chrome ZIP packages.
-- Weekly Dependabot updates for npm, pip and GitHub Actions.
-- Product spec, research notes, privacy, threat model, safe-code rules, roadmap and release checklist.
+- Criterion branding, double-chevron mark, and static project portal with Overview, Projects, Wiki, Research and About tabs.
+- WXT/React YouTube extension with first-run disclosure, Clean/Focus/Label only/Inspect/Off modes, local settings and reversible actions.
+- Bounded top-level comment reader with image alt-text extraction, external-host parsing and local YouTube redirect unwrapping.
+- Exact repetition across 250-comment batches using a page-session fingerprint index; first observed copy stays visible.
+- Near-repeat, emoji-present, repeated-emoji-sequence and promotional-link signals.
+- Python reference detector and offline classifier baseline with character n-grams, emoji/structure features and video-grouped validation.
+- Research source inventory and annotation guide; no raw comment corpus committed.
+- GitHub Actions extension, engine, research and static-site validation jobs.
 
-## Verified here
+## Verification limitations
 
-- Python test suite: 11 passed.
-- Python detector compiles and imports.
-- TypeScript core modules: strict TypeScript check passed.
-- Content script plus core: strict TypeScript check passed using a small local declaration stub for WXT/Chrome APIs.
-- Compiled TypeScript detector runtime checks: 7 passed.
+- Live YouTube browser/DOM compatibility has not been validated in a real Chrome profile.
+- Real-browser network-panel verification is still required.
+- Dataset candidates have not been cleared for Criterion training; the 45K candidate includes automated labels and API-derived fields.
+- No validated modern human-labelled training set exists yet.
+- Static portal source is committed, but GitHub Pages is not known to be enabled or deployed.
+- Native GitHub Wiki is not enabled; the repository site contains a version-controlled Wiki tab instead.
+- No store release or version tag has been created.
 
-## Not verified
+## Claims
 
-- Full WXT/Vitest dependency installation: npm install timed out twice in this environment; no local extension build/test was completed.
-- Full extension `npm run typecheck`, `npm test` and `npm run build` using project dependencies.
-- Live YouTube DOM compatibility and browser interaction.
-- Firefox compatibility.
-- Independent real-world benchmark performance.
-- Store policy review and publication readiness.
-
-## Repository delivery
-
-HumanSignal is organized to live under `HumanSignal/` within `Senzudan/Criterion`, preserving the repository root README and MIT license. The repository submission and remote Actions checks are tracked separately from the local verification listed above. This workspace cannot claim live browser validation or measured real-world accuracy.
+No real-world precision, false-positive rate, recall, human-authenticity detection or AI-authorship detection is claimed. Synthetic fixtures and automated dataset labels are not a representative benchmark.
