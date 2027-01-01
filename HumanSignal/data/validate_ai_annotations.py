@@ -15,6 +15,7 @@ LABELS = {"Spam", "Benign", "Unsure"}
 CONFIDENCE_BANDS = {"high", "medium", "low"}
 REASON_CODES = {
     "repeated_copy",
+    "self_promotion",
     "financial_solicitation",
     "off_platform_contact",
     "impersonation",
