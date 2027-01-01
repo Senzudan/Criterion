@@ -255,6 +255,17 @@ class DataPipelineTests(unittest.TestCase):
         self.assertEqual(summary["independent_reviewers"], 0)
         self.assertFalse(summary["ground_truth"])
 
+    def test_ai_annotation_validator_rejects_stale_text_hashes(self):
+        source_dir = Path(__file__).parent
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            (target / "review_queue.csv").write_bytes((source_dir / "review_queue.csv").read_bytes())
+            payload = json.loads((source_dir / "ai_annotations.json").read_text(encoding="utf-8"))
+            payload["records"][0]["content_sha256"] = "0" * 64
+            (target / "ai_annotations.json").write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "text hash mismatch"):
+                validate_ai_annotations(target)
+
 
     def test_queue_safety_screen_withholds_ineligible_content(self):
         self.assertTrue(contains_queue_safety_exclusion("Adult-only promotion"))
