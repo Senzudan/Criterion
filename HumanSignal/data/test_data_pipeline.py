@@ -14,6 +14,7 @@ class DataPipelineTests(unittest.TestCase):
     def test_cleaning_keeps_host_only_and_removes_direct_identifiers(self):
         raw = (
             '<a href="https://example.org/account/path?q=1">visit this page</a> '
+            'and see https://example.net/private/page?token=hidden; '
             'contact demo@example.org @somehandle 12345678901'
         )
         cleaned, flags = clean_content(raw)
@@ -21,6 +22,9 @@ class DataPipelineTests(unittest.TestCase):
         self.assertIn("URL_DOMAIN=example.org", cleaned)
         self.assertNotIn("/account/path", cleaned)
         self.assertNotIn("?q=1", cleaned)
+        self.assertIn("URL_DOMAIN=example.net", cleaned)
+        self.assertNotIn("/private/page", cleaned)
+        self.assertNotIn("token=hidden", cleaned)
         self.assertIn("[EMAIL]", cleaned)
         self.assertIn("@USER", cleaned)
         self.assertIn("[PHONE]", cleaned)
