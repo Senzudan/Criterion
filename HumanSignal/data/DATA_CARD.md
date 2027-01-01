@@ -43,9 +43,9 @@ Two reviewers should annotate the exact same queue independently. Their exports 
 
 ## AI-assisted provisional annotations
 
-The separate `ai_annotations.json` file covers the exact 120-row queue revision and contains 40 Spam, 63 Benign and 17 Unsure labels. Each record is bound to a queue row by a SHA-256 text hash and stores a short rationale, reason code and qualitative confidence band. It does not duplicate the comment text.
+The separate `ai_annotations.json` file covers the exact 120-row queue revision and contains 38 Spam, 61 Benign and 21 Unsure labels. Each record is bound to a queue row by a SHA-256 text hash and stores a short rationale, reason code and qualitative confidence band. It does not duplicate the comment text.
 
-These labels came from one model review session followed by a same-model adversarial false-positive check. This is not independent annotation: there are zero independent reviewers and no human review. The confidence bands are not calibrated probabilities. The labels are not ground truth and must not be used to train or score the classifier, calculate performance metrics, or claim inter-annotator agreement. Their role is limited to workflow development and qualitative discussion of the label policy.
+These labels came from one model review session followed by a same-model adversarial false-positive check. This is not independent annotation: there are zero independent reviewers and no human review. The confidence bands are not calibrated probabilities. The annotation protocol is documented in `AI_REVIEW_PROTOCOL.md`. The labels are not ground truth and must not be used to train or score the classifier, calculate performance metrics, or claim inter-annotator agreement. Their role is limited to workflow development and qualitative discussion of the label policy.
 
 The companion file is visible beside the label-free queue. Any human annotator should finish and export their own review before inspecting the AI file. The upstream source labels are public, so the process is not cryptographically blinded.
 
@@ -74,6 +74,7 @@ Do not treat the external audit policy as Criterion's product policy. Do not tra
 - `review_queue.csv` — 120 label-free second-review candidates.
 - `ai_annotations.json` — 120 provisional single-model labels, bound to the queue by SHA-256 hashes.
 - `AI_LABELING_GUIDE.md` — label policy, reason codes and limits.
+- `AI_REVIEW_PROTOCOL.md` — versioned primary and same-model false-positive review procedure.
 - `manifest.json` — pinned sources, attribution, counts, exclusions and limitations.
 - `build_dataset.py` — deterministic builder from pinned source files.
 - `validate_dataset.py` — historical dataset, queue and annotation validation.
