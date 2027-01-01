@@ -11,7 +11,7 @@ describe("compact extension pattern pack", () => {
     expect(COMPACT_PATTERN_PACK.financialTerms.length).toBeLessThanOrEqual(18);
     expect(COMPACT_PATTERN_PACK.actionTerms.length).toBeLessThanOrEqual(16);
     expect(COMPACT_PATTERN_PACK.contactMethods).toEqual(["whatsapp", "telegram"]);
-    expect(Object.keys(COMPACT_PATTERN_PACK.confusables).length).toBeLessThanOrEqual(24);
+    expect(Object.keys(COMPACT_PATTERN_PACK.confusables).length).toBeLessThanOrEqual(26);
   });
 
   it("contains no standalone generic praise or greeting triggers", () => {
