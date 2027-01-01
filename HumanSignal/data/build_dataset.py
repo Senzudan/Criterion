@@ -296,6 +296,16 @@ def build_manifest(rows: list[dict[str, Any]], queue_count: int) -> dict[str, An
             "caution": "Original labels are public upstream; the queue omits labels but is not cryptographically blinded.",
             "safety_screen": "queue safety screen v3; age-sensitive, dangerous-stunt and sensitive personal-disclosure text is excluded before sampling.",
         },
+        "ai_annotations": {
+            "file": "ai_annotations.json",
+            "records": queue_count,
+            "status": "provisional AI-assisted labels",
+            "reviewer_count": 1,
+            "independent_reviewers": 0,
+            "human_reviewed": False,
+            "ground_truth": False,
+            "warning": "Single-model labels with a same-model self-check; not human agreement or independent ground truth.",
+        },
         "data_minimisation": [
             "Author names and comment IDs removed.",
             "Record IDs identify a source row within a video, not an author.",
