@@ -1,42 +1,28 @@
 # Criterion Research Lab
 
-This is an offline evaluation workspace. It does not download comments or include a raw comment corpus. Keep any rights-cleared labelled data outside Git.
+Offline-only research utilities. This directory does not download comments, store an included corpus, or export a deployable model. Keep any labelled data outside Git.
 
-## Candidate sources
+## Candidate dataset inventory
 
-| Dataset | Size and scope | Best use | Limitation |
+| Dataset | Size / coverage | Label quality / task | Status |
 |---|---|---|---|
-| [UCI YouTube Spam Collection](https://archive.ics.uci.edu/dataset/380/youtube+spam+collection) | 1,956 comments from five YouTube videos; created in 2015, donated in 2017; CC BY 4.0 | Historical pipeline smoke test for spam/benign labels | Very small and old; not a modern emoji or multilingual benchmark |
-| [UCI YouTube cookery comments in Hinglish](https://archive.ics.uci.edu/dataset/535/youtube+cookery+channels+viewers+comments+in+hinglish) | 9,800 comments from two Indian cooking channels; donated in 2019; seven manually assigned topical categories; CC BY 4.0 | Language/register coverage and false-positive testing | Labels are comment-topic categories, not spam labels; do not relabel categories as spam |
-| [SPAMID-PAIR](https://data.mendeley.com/datasets/fj5pbdf95t/1) | 72,874 Indonesian Instagram post/comment pairs; 2022; CC BY 4.0; contains emoji-related fields and spam labels | Emoji-aware feature experiments and transfer testing | Different platform/language and post-comment relevance task; not a YouTube benchmark |
-| [YouTube comment sentiment corpus](https://zenodo.org/records/19013450) | 16,652 comments from 180 videos across 2019–2024; deposited in 2026; comment text is excluded; sentiment labels are model-generated with a human-annotated subset | Understanding annotation disagreement, not training spam detection | No raw text in the deposit, and sentiment labels are not spam labels |
+| UCI YouTube Spam Collection | 1,956 comments from 5 videos; source data from 2015, donated 2017 | Historical spam/ham labels | Smoke test only; not current enough to benchmark modern emoji-rich comments |
+| YouTube Comments Dataset 45K | 45,005 rows, 5,918 videos, 66 channels, 55 detected languages | Dataset card says spam labels were generated with regex/score rules; sentiment/toxicity labels are automated | Quarantined candidate. Source card says YouTube Data API v3 and includes author fields. Not ground truth. |
+| YouTube Comment Exposure v1/v2 | 1.345M v1 rows; 7.15M v2 bulk rows across English, Japanese and Chinese; collected 2026 | Comment exposure/timing/rank/likes, not spam labels | Modern context only; source card flags API terms and searchable-text privacy concerns. Not a ready-to-train Criterion corpus. |
+| UCI Hinglish YouTube cookery comments | 9,800 comments from 2 Indian cooking channels; donated 2019 | 7 manual topic categories, not spam/benign labels | Multilingual false-positive examples only; never map topic categories to spam |
+| SPAMID-PAIR | 72,874 Indonesian Instagram post-comment pairs; published 2022 | Two human labelers, spam label, Unicode/emoji fields | Cross-platform transfer research only; not YouTube data |
 
-The public UCI YouTube spam dataset is a smoke test, not a modern target dataset. A current, rights-cleared, human-labelled YouTube spam corpus was not identified in this review. More rows from a mismatched source do not fix that gap.
+Do not import raw rows from these sources into this repository. Read docs/RESEARCH_NOTES.md and docs/DATA_AND_EVALUATION.md before considering any dataset.
 
-## Why the API collector is not part of this workflow
+## Classifier baseline
 
-Do not run the uploaded YouTube API collector or use API-derived comment features for classifier training until the intended use has been reviewed and YouTube has confirmed it is permitted in writing. The current YouTube API Developer Policies restrict creating new or derived data/metrics from API Data, limit temporary storage of other API data to 30 days, prohibit scraping YouTube applications, and require prior written approval for changes to YouTube interfaces. See the [official policies](https://developers.google.com/youtube/terms/developer-policies) and [revision history](https://developers.google.com/youtube/terms/revision-history).
+The script train_classifier.py expects CSV columns id, video_id (or video_name), text, and label. Labels accepted are spam/1 and benign/ham/0; unsure rows are excluded.
 
-That restriction applies even if a script hashes IDs or deletes text later. A 30-day deletion rule is not blanket permission to train a model or derive emoji/spam metrics.
+Run only after source rights and collection terms are reviewed:
 
-## Baseline classifier
+    python -m pip install -r research/requirements.txt
+    python research/train_classifier.py path/to/rights-cleared-labels.csv --rights-cleared
 
-The research classifier uses character TF-IDF n-grams (1–4 characters), Logistic Regression, and GroupKFold by video/source. Character n-grams retain punctuation, misspellings, emoji sequences, and mixed-script fragments. It also adds explicit emoji/structure features and reports out-of-fold precision, benign false-positive rate, recall, and source slices.
+It uses character TF-IDF n-grams (1–4 characters), emoji/structure metadata and Logistic Regression. Validation is GroupKFold by video/source. It prints out-of-fold precision, benign false-positive rate, recall and source slices. Scores are decision scores, not calibrated probabilities. The flag --rights-cleared is an operator reminder, not legal permission.
 
-Run only with data whose licence, consent, collection method, and target use have been checked:
-
-    python -m pip install -r HumanSignal/research/requirements.txt
-    python HumanSignal/research/train_classifier.py path/to/rights-cleared-labels.csv --rights-cleared
-
-Expected CSV columns are id, video_id, text, and label. The UCI YouTube spam CSV column names are also recognized. Labels may be spam/benign, 1/0, or spam/ham.
-
-The model outputs a decision score, not a calibrated probability. The threshold is a research parameter. Do not connect it to automatic collapsing or ship a model until it passes separate held-out evaluation with strong benign emoji coverage.
-
-## Data hygiene
-
-- Do not commit raw comments, IDs, usernames, channel links, API keys, or labels containing personal data.
-- Keep source licence, collection basis, collection date, annotation protocol, and deletion date with each private dataset.
-- Split by source/video before fitting.
-- Use two independent annotators and keep an Unsure label.
-- Report language, video/topic, comment-length, and emoji-density slices.
-- A public dataset being downloadable does not automatically mean every downstream use is suitable; verify its licence and task fit.
+No training output is automatically connected to the browser extension. A future model may only be proposed after held-out evaluation demonstrates lower false-positive risk than the deterministic baseline.

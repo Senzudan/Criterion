@@ -163,12 +163,22 @@ def main() -> int:
         LogisticRegression(max_iter=2_000, class_weight="balanced", random_state=17),
     )
     folds = min(5, videos)
+    splitter = GroupKFold(n_splits=folds)
+    splits = list(splitter.split(texts, truth, groups))
+    for fold_number, (train_indices, _test_indices) in enumerate(splits, start=1):
+        if len(set(truth[train_indices].tolist())) < 2:
+            print(
+                f"Fold {fold_number} has only one class in its training partition. "
+                "Add better-balanced video/source groups; do not fall back to a random row split.",
+                file=sys.stderr,
+            )
+            return 2
     scores = cross_val_predict(
         model,
         texts,
         truth,
         groups=groups,
-        cv=GroupKFold(n_splits=folds),
+        cv=splits,
         method="decision_function",
         n_jobs=1,
     )
