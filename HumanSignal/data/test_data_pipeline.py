@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_dataset import build, clean_content, fnv1a, reviewed_record, select_review_queue
+from build_dataset import build, clean_content, contains_queue_safety_exclusion, fnv1a, reviewed_record, select_review_queue
 from evaluate_predictions import evaluate, metrics
 from merge_reviewers import cohen_kappa, merge_exports
 from prepare_adjudication_queue import prepare_queue
@@ -240,6 +240,33 @@ class DataPipelineTests(unittest.TestCase):
         self.assertEqual(summary["queue_rows"], 120)
         self.assertEqual(summary["excluded_rows"], 3)
         self.assertEqual(summary["scoring_eligible_rows"], 863)
+
+
+    def test_queue_safety_screen_withholds_ineligible_content(self):
+        self.assertTrue(contains_queue_safety_exclusion("Adult-only promotion"))
+        self.assertTrue(contains_queue_safety_exclusion("This comment promotes tazzing"))
+        self.assertFalse(contains_queue_safety_exclusion("I love this song and its soundtrack"))
+
+    def test_reviewer_merge_rejects_matching_but_incomplete_exports(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            queue = root / "queue.csv"
+            first = root / "a.csv"
+            second = root / "b.csv"
+            with queue.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["item_id", "source_group", "language", "content"])
+                writer.writerow(["review-001", "Psy", "en", "first comment"])
+                writer.writerow(["review-002", "Psy", "en", "second comment"])
+            encoded = base64.b64encode("first comment".encode()).decode()
+            header = ["row_index", "source_group", "language", "label", "reasons", "comment_text_base64"]
+            for path in (first, second):
+                with path.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.writer(handle)
+                    writer.writerow(header)
+                    writer.writerow(["1", "Psy", "en", "Benign", "ordinary_discussion", encoded])
+            with self.assertRaisesRegex(ValueError, "complete queue"):
+                merge_exports(first, second, queue_path=queue)
 
 
 if __name__ == "__main__":
