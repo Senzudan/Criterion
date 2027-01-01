@@ -36,6 +36,26 @@ def load_export(path: Path) -> dict[tuple[str, str, str], dict[str, str]]:
         return result
 
 
+def load_expected_queue_keys(queue_path: Path) -> set[tuple[str, str, str]]:
+    """Build the exact workbench key set from the canonical queue file."""
+    expected: set[tuple[str, str, str]] = set()
+    with queue_path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        required = {"source_group", "content"}
+        if not reader.fieldnames or not required.issubset(reader.fieldnames):
+            raise ValueError("Canonical queue requires source_group and content columns.")
+        for row_index, row in enumerate(reader, start=1):
+            text = row["content"]
+            group = row["source_group"].strip()
+            if not text.strip() or not group:
+                raise ValueError("Canonical queue contains an empty item.")
+            digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+            expected.add((str(row_index), group, digest))
+    if not expected:
+        raise ValueError("Canonical queue is empty.")
+    return expected
+
+
 def cohen_kappa(left: list[str], right: list[str]) -> float:
     if not left or len(left) != len(right):
         raise ValueError("Reviewer lists must have the same non-zero length.")
@@ -49,11 +69,15 @@ def cohen_kappa(left: list[str], right: list[str]) -> float:
     return (observed - expected) / (1 - expected)
 
 
-def merge_exports(first_path: Path, second_path: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def merge_exports(\n    first_path: Path,\n    second_path: Path,\n    *,\n    queue_path: Path | None = None,\n) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     first = load_export(first_path)
     second = load_export(second_path)
     if not first or first.keys() != second.keys():
         raise ValueError("Reviewer exports must contain exactly the same non-empty item set.")
+    if queue_path is not None:
+        expected = load_expected_queue_keys(queue_path)
+        if first.keys() != expected or second.keys() != expected:
+            raise ValueError("Reviewer exports must cover the complete queue with exactly one label per item.")
     merged = []
     left_labels = []
     right_labels = []
@@ -89,8 +113,9 @@ def main() -> int:
     parser.add_argument("--reviewer-a", type=Path, required=True)
     parser.add_argument("--reviewer-b", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--queue", type=Path, default=Path(__file__).with_name("review_queue.csv"))
     args = parser.parse_args()
-    rows, summary = merge_exports(args.reviewer_a, args.reviewer_b)
+    rows, summary = merge_exports(args.reviewer_a, args.reviewer_b, queue_path=args.queue)
     with args.output.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
