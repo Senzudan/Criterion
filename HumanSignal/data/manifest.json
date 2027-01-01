@@ -106,9 +106,9 @@
     "records": 120,
     "status": "provisional AI-assisted labels",
     "label_counts": {
+      "Spam": 38,
       "Benign": 63,
-      "Spam": 40,
-      "Unsure": 17
+      "Unsure": 19
     },
     "reviewer_count": 1,
     "independent_reviewers": 0,
