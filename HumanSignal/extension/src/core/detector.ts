@@ -85,13 +85,13 @@ function detectCampaign(text: string): { key: string; explanation: string } | nu
   const financial = FINANCIAL_CONTEXT.test(folded);
   if (contact) {
     return {
-      key: "contact:" + contact + ":" + action,
+      key: "contact:" + contact,
       explanation: "An invitation to move the conversation to " + contact + " appears with a call to action. Look-alike characters are normalized for this check; inspect the context before deciding.",
     };
   }
   if (financial && ticker) {
     return {
-      key: "financial:" + ticker + ":" + action,
+      key: "financial:" + ticker,
       explanation: "Financial-promotion wording and a ticker-like code (" + ticker + ") appear with a call to action. A symbol or financial discussion alone is not enough to trigger this signal.",
     };
   }

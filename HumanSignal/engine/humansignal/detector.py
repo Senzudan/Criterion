@@ -139,13 +139,13 @@ def detect_campaign(text: str) -> tuple[str, str] | None:
     financial = bool(FINANCIAL_CONTEXT.search(folded))
     if contact:
         return (
-            f"contact:{contact}:{action}",
+            f"contact:{contact}",
             f"An invitation to move the conversation to {contact} appears with a call to action. "
             "Look-alike characters are normalized for this check; inspect the context before deciding.",
         )
     if financial and ticker:
         return (
-            f"financial:{ticker}:{action}",
+            f"financial:{ticker}",
             f"Financial-promotion wording and a ticker-like code ({ticker}) appear with a call to action. "
             "A symbol or financial discussion alone is not enough to trigger this signal.",
         )

@@ -10,6 +10,7 @@ Criterion is a Senzudan project for explainable, local-first comment pattern rev
 - [Criterion browser extension](HumanSignal/README.md) — local YouTube comment-pattern review with reversible controls.
 - [Criterion Research Lab](HumanSignal/research/README.md) — offline classifier baseline, source inventory, annotation and evaluation workflow.
 - [Criterion project portal](site/index.html) — Overview, Projects, Wiki, Research and About tabs.
+- [Local annotation workbench](site/research-lab/index.html) — private in-tab CSV annotation, no server or auto-save.
 
 ## Engineering docs
 
