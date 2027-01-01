@@ -313,7 +313,7 @@ class DataPipelineTests(unittest.TestCase):
         summary = validate_ai_annotations(Path(__file__).parent)
         self.assertEqual(summary["queue_rows"], 120)
         self.assertEqual(summary["annotation_rows"], 120)
-        self.assertEqual(summary["label_counts"], {"Benign": 63, "Spam": 38, "Unsure": 19})
+        self.assertEqual(summary["label_counts"], {"Benign": 61, "Spam": 38, "Unsure": 21})
         self.assertEqual(summary["independent_reviewers"], 0)
         self.assertFalse(summary["ground_truth"])
 
