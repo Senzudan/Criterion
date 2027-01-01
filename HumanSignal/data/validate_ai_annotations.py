@@ -28,6 +28,16 @@ REASON_CODES = {
     "language_uncertain",
     "other",
 }
+
+SPAM_REASONS = {
+    "self_promotion", "financial_solicitation", "off_platform_contact",
+    "engagement_bait", "repeated_copy", "impersonation",
+}
+BENIGN_REASONS = {
+    "ordinary_discussion", "useful_link", "legitimate_promotion",
+    "emoji_reaction", "meme_or_community_phrase",
+}
+UNSURE_REASONS = {"language_uncertain", "financial_solicitation", "other"}
 RECORD_FIELDS = {
     "item_id",
     "source_group",
@@ -49,6 +59,7 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
     queue_bytes = queue_path.read_bytes()
     queue_hash = hashlib.sha256(queue_bytes).hexdigest()
     queue_rows: dict[str, tuple[str, str, str]] = {}
+    queue_order: list[str] = []
 
     with queue_path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
@@ -64,6 +75,7 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
                 raise ValueError("Canonical queue contains an incomplete row.")
             if item_id in queue_rows:
                 raise ValueError("Canonical queue contains duplicate item IDs.")
+            queue_order.append(item_id)
             queue_rows[item_id] = (
                 group,
                 language,
@@ -73,6 +85,13 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
     payload = json.loads(annotation_path.read_text(encoding="utf-8"))
     if payload.get("schema_version") != 1:
         raise ValueError("Unsupported annotation schema version.")
+    if payload.get("label_policy_version") != "criterion-provisional-comment-spam-v1":
+        raise ValueError("Annotation label-policy version is missing or unsupported.")
+    if payload.get("prompt_version") != "criterion-ai-label-review-v1":
+        raise ValueError("Annotation prompt version is missing or unsupported.")
+    protocol_file = payload.get("protocol_file")
+    if protocol_file != "AI_REVIEW_PROTOCOL.md" or not (data_dir / protocol_file).is_file():
+        raise ValueError("Versioned AI review protocol is missing.")
     if payload.get("queue_file") != "review_queue.csv":
         raise ValueError("Annotations are not linked to the canonical queue.")
     if payload.get("queue_version") != "safety-screen-v3":
@@ -105,7 +124,11 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
         raise ValueError("AI annotation file must not duplicate comment text.")
 
     seen: set[str] = set()
+    record_order: list[str] = []
     observed_counts: Counter[str] = Counter()
+    confidence_counts: Counter[str] = Counter()
+    reason_counts: Counter[str] = Counter()
+    source_group_counts: dict[str, Counter[str]] = {}
     for record in records:
         if not isinstance(record, dict) or set(record) != RECORD_FIELDS:
             raise ValueError("Annotation record schema contains unexpected or missing fields.")
@@ -113,6 +136,7 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
         if item_id in seen or item_id not in queue_rows:
             raise ValueError("Annotation IDs must exactly match unique queue IDs.")
         seen.add(item_id)
+        record_order.append(item_id)
 
         group, language, digest = queue_rows[item_id]
         if record["source_group"] != group or record["language"] != language:
@@ -131,6 +155,16 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
             or len(set(reasons)) != len(reasons)
         ):
             raise ValueError(f"Invalid reason codes for {item_id}.")
+        if record["label"] == "Spam" and not set(reasons).intersection(SPAM_REASONS):
+            raise ValueError(f"Spam label has no spam-related reason for {item_id}.")
+        if record["label"] == "Benign" and not set(reasons).intersection(BENIGN_REASONS):
+            raise ValueError(f"Benign label has no non-spam reason for {item_id}.")
+        if record["label"] == "Unsure" and not set(reasons).intersection(UNSURE_REASONS):
+            raise ValueError(f"Unsure label has no uncertainty reason for {item_id}.")
+        for reason in reasons:
+            reason_counts[reason] += 1
+        confidence_counts[record["confidence_band"]] += 1
+        source_group_counts.setdefault(group, Counter())[record["label"]] += 1
         rationale = record["rationale"]
         if not isinstance(rationale, str) or not rationale.strip() or len(rationale) > 280:
             raise ValueError(f"Invalid rationale for {item_id}.")
@@ -142,7 +176,12 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
             raise ValueError(f"Self-review schema mismatch for {item_id}.")
         if review.get("method") != "same_model_adversarial_false_positive_check":
             raise ValueError(f"Self-review method mismatch for {item_id}.")
-        if review.get("status") != "completed" or not review.get("note"):
+        if (
+            review.get("status") != "completed"
+            or not isinstance(review.get("note"), str)
+            or not review["note"].strip()
+            or len(review["note"]) > 300
+        ):
             raise ValueError(f"Self-review is incomplete for {item_id}.")
         expected_outcome = "retained_unsure" if record["label"] == "Unsure" else "confirmed"
         if review.get("outcome") != expected_outcome:
@@ -152,14 +191,31 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
 
     if seen != set(queue_rows):
         raise ValueError("Some canonical queue items have no annotation.")
+    if record_order != queue_order:
+        raise ValueError("Annotation records must preserve canonical queue order.")
     expected_counts = dict(sorted(observed_counts.items()))
+    expected_confidence_counts = dict(sorted(confidence_counts.items()))
+    expected_reason_counts = dict(sorted(reason_counts.items()))
+    expected_group_counts = {
+        group: dict(sorted(label_counts.items()))
+        for group, label_counts in sorted(source_group_counts.items())
+    }
     if payload.get("counts") != expected_counts:
         raise ValueError("Annotation label counts do not match the records.")
+    if payload.get("confidence_band_counts") != expected_confidence_counts:
+        raise ValueError("Annotation confidence-band counts do not match the records.")
+    if payload.get("reason_counts") != expected_reason_counts:
+        raise ValueError("Annotation reason counts do not match the records.")
+    if payload.get("label_counts_by_source_group") != expected_group_counts:
+        raise ValueError("Annotation source-group counts do not match the records.")
 
     return {
         "queue_rows": len(queue_rows),
         "annotation_rows": len(records),
         "label_counts": expected_counts,
+        "confidence_band_counts": expected_confidence_counts,
+        "reason_counts": expected_reason_counts,
+        "label_counts_by_source_group": expected_group_counts,
         "queue_sha256": queue_hash,
         "annotations_sha256": hashlib.sha256(annotation_path.read_bytes()).hexdigest(),
         "independent_reviewers": provenance["independent_reviewers"],
