@@ -2,6 +2,13 @@ import { analyzeComments, MAX_COMMENTS, MAX_COMMENT_LENGTH, normalizeForMatch } 
 import { DEFAULT_SETTINGS, type CommentRecord, type DetectionResult, type UserSettings } from "../core/types";
 import { decideAction } from "../core/policy";
 
+function el(tag: string, className = "", text = ""): HTMLElement {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
 export default defineContentScript({
   matches: ["https://www.youtube.com/*"],
   runAt: "document_idle",
@@ -108,8 +115,7 @@ export default defineContentScript({
     }
 
     function clearReview(element: HTMLElement): void {
-      const content = element.querySelector<HTMLElement>("#content-text");
-      content?.classList.remove("criterion-hidden");
+      element.querySelector<HTMLElement>("#content-text")?.classList.remove("criterion-hidden");
       element.querySelector(".criterion-review")?.remove();
     }
 
@@ -191,8 +197,7 @@ export default defineContentScript({
 
       if (settings.viewMode === "off" || !settings.showLabels || result.signals.length === 0) {
         existing?.remove();
-        content.classList.remove("criterion-hidden");
-        manuallyHidden.delete(comment.id);
+        content.classList.toggle("criterion-hidden", manuallyHidden.has(comment.id) && !userShown.has(comment.id));
         return false;
       }
 
@@ -384,10 +389,11 @@ export default defineContentScript({
         for (const result of results) {
           const comment = byId.get(result.commentId);
           if (!comment) continue;
+          const groupIds = result.signals.map((signal) => signal.groupId).filter((id): id is string => Boolean(id));
+          const hasPriorCopy = groupIds.some((id) => previouslySeenGroups.has(id));
+          if (hasPriorCopy) result.firstInGroup = false;
           if (result.firstInGroup) {
-            for (const signal of result.signals) if (signal.groupId) previouslySeenGroups.add(signal.groupId);
-          } else if (result.signals.some((signal) => signal.groupId && previouslySeenGroups.has(signal.groupId))) {
-            userShown.delete(comment.id);
+            for (const id of groupIds) previouslySeenGroups.add(id);
           }
           updateComment(result, comment, settings);
         }
