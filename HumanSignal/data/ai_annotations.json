@@ -2226,5 +2226,8 @@
       "Spam": 18,
       "Unsure": 9
     }
-  }
+  },
+  "label_policy_version": "criterion-provisional-comment-spam-v1",
+  "prompt_version": "criterion-ai-label-review-v1",
+  "protocol_file": "AI_REVIEW_PROTOCOL.md"
 }
