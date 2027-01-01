@@ -1,0 +1,2201 @@
+{
+  "schema_version": 1,
+  "dataset_id": "criterion-ai-provisional-annotations-v1",
+  "queue_file": "review_queue.csv",
+  "queue_version": "safety-screen-v3",
+  "source_queue_sha256": "bc6b7d378318e7a003dcfa69a436f54e129482ee1e6ec8e8b939753de8671b27",
+  "generated_utc": "2027-01-01",
+  "label_policy": "Criterion provisional comment-level spam policy v1",
+  "provenance": {
+    "annotator_type": "ai_single_model",
+    "reviewer_count": 1,
+    "independent_reviewers": 0,
+    "second_pass": "same-model adversarial false-positive challenge",
+    "independent_annotation": false,
+    "human_reviewed": false,
+    "ground_truth": false,
+    "calibrated_confidence": false,
+    "statement": "These are provisional AI-assisted labels from one model and one review session. The adversarial self-check is not independent annotation, human agreement or ground truth."
+  },
+  "intended_use": [
+    "Annotation workflow development",
+    "Qualitative smoke testing",
+    "False-positive policy discussion"
+  ],
+  "prohibited_claims": [
+    "Human inter-annotator agreement",
+    "Independent ground truth",
+    "Current YouTube spam performance",
+    "Bot identity or human-versus-AI authorship"
+  ],
+  "counts": {
+    "Spam": 40,
+    "Benign": 63,
+    "Unsure": 17
+  },
+  "record_count": 120,
+  "contains_comment_text": false,
+  "confidence_scale": "High, medium and low are qualitative review bands, not probabilities.",
+  "records": [
+    {
+      "item_id": "review-001",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "24692f66890c03a5b5dc4b5a627c5eed42bdd10cda1b899d69e3eab1b5b43511",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes an unrelated social page and asks viewers to visit it.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-002",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "ba7c56465110b4b9df99b8313b84f3f35465fc5cedd4ed862631ff0050a2efbc",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-003",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "7a5e7acfc1231da98d00bd78936a4d6a056793a4b86719d920262b7dfc42bb97",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes the author's unrelated video channel and explicitly asks for subscriptions.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-004",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "919cafe0f2b70976e4361b85a5f143203f16bbdc94c083936a30425da129d36f",
+      "label": "Spam",
+      "reason_codes": [
+        "engagement_bait"
+      ],
+      "confidence_band": "medium",
+      "rationale": "Uses a subscriber threshold to solicit engagement for unrelated content.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-005",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "20b6e2fd9ae007445e5fb23d530005ad1516e7f9cfc5aefcb65efa8a2248e7d2",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Requests followers and directs viewers to an external social page.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-006",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "eec51696863d49071c2f7eabb4ac56ab2e9a86ec80d01dcc143ae4c9ce5fa5dd",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "The text is too fragmentary to establish promotion or a clear discussion purpose.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-007",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "ff86a6d1e928c8edec0b8ca94c722850eeaadd4922f4c163fcd25ba3f96ab10c",
+      "label": "Unsure",
+      "reason_codes": [
+        "financial_solicitation"
+      ],
+      "confidence_band": "low",
+      "rationale": "A personal fundraising request may be genuine; the comment alone cannot establish legitimacy.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-008",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "a0a35f574546188b1d0e4eb2a5f81df453e30510b342039114cb3cd6f7a96637",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "A bare external link provides no reliable evidence about its purpose.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-009",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "41ac6d7477734d128af90963a770c644c89e00d5b71ece5ce5edfdbbf56260bf",
+      "label": "Benign",
+      "reason_codes": [
+        "meme_or_community_phrase"
+      ],
+      "confidence_band": "high",
+      "rationale": "A music-community phrase; it contains no request to visit, subscribe or buy.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-010",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "ac2fff3bc6155f715fedb53f4578b82ab427fbcb06403e0ef0b99fd8654f37d6",
+      "label": "Spam",
+      "reason_codes": [
+        "financial_solicitation"
+      ],
+      "confidence_band": "high",
+      "rationale": "Advertises a lead-generation offer unrelated to the video.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-011",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "214bd3792ae5118545a1d4f8ff4f8847f3149c3efa58cde9a9a8dfba7c0be368",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Directly asks viewers to subscribe to the author's channel.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-012",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "2cdfa9aea3442f30d8f4fafede73515b54913ce2e1fa0bef53ee346cf45368c9",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-013",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "69971c863c6dd63138bc776e669a8ea8872398614a7aa7aa073ab395220dfece",
+      "label": "Benign",
+      "reason_codes": [
+        "legitimate_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "A relevant fan voting campaign connected to the artist community.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-014",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "62fc3e167c7d01b94d92f3149dfce7d19ee67d00f1c2fa04c7bcabcb3f4a4e38",
+      "label": "Unsure",
+      "reason_codes": [
+        "financial_solicitation"
+      ],
+      "confidence_band": "low",
+      "rationale": "A charitable fundraising appeal may be legitimate; the comment alone is insufficient to judge it.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-015",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "f86bc31cc3cd150d3b7401c8222d2fd99006bdf09347a35429834ce38b4f486f",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "The comment calls the destination a song, but the host-only link is not enough to verify relevance.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-016",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "fc63dfdf3091aef55333cca624927b9fb1aa1d2899289c04f3d09ef244a623bb",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-017",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "51c234f64dce6aadee43ab86c847939f6773a0fb16c14db338fc59f5f2f0b264",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "medium",
+      "rationale": "Promotes an unrelated film trailer through an external destination.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-018",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "6f7cd5c7c20c892d84b0ea93bcbd866fc066bc1b6ed0089904ce481ec1d288f3",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "A short money-related phrase has no clear solicitation or promotional action.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-019",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "65877f1a4806eb90c5ea96c7e8da508b7962c6f4eddc58042e4246c988a74289",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-020",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "b61461e13cb32b3265bd9cc5d3c5a75846bbade9217f0c61b29cd187b36713fc",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-021",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "4712e3fc46f2349374ad771f92dce41b8288138bd0db03d2f002e4c7f87ad0e9",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes the author's music and asks viewers to follow or message off-platform.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-022",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "ca5b4d04d6e92949fb26add12b0e932983b115257998d3ae1e48822b8bca5f23",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-023",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "95208da99abe62f4a4849889e688524568dea24b938780d4c6bf35c0956746ac",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Asks viewers to visit the author's channel without a relevant connection to the video.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-024",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "e5e354d9d67b9b7b2e1468f149bcc6031a861ddab72d8de1d8c7fb99e12f39c7",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Requests redistribution of an off-platform book or file link unrelated to the discussion.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-025",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "ffb3bd38b914aac0218818a190b1f7158b1a98cd81ae38ec0e02390cbef69439",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Direct subscription request for the author's channel.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-026",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "4a4e78623c001b16a933d0dad35c29cd93cdab276ef49659a4e49ff2dd500688",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-027",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "39ee9e2c2ec3e8589d7e7b8bf55fa0a7a99006be86660f0e72cbb95625b609f1",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-028",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "f8813e259f543ac59a3968d3aaed587570685af64855198c66bd62a6cbb5d399",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-029",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "a0a35f574546188b1d0e4eb2a5f81df453e30510b342039114cb3cd6f7a96637",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "A bare social-page URL has no accompanying context or call to action.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-030",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "c1854c59661ca841f05ea3ccd16d7050f9ac5a31bca493e9563e7024fa6170c7",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-031",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "767d450e3e1e648d0336aad61ec8142f4d63d08aa2c6bc3c6b604aa02dbb4e76",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-032",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "b477d29e2a4cd7be7dfeec8bf8b9a8be3611438f568f1deb06096a9b81bcbd92",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Asks viewers to watch the author's unrelated video.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-033",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "12f3e9cdd221eefbcfe955a9f9325d8910a59f5422626ee91908bc50dd5b1da2",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-034",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "3b01cbe88a935f48f6a753f1e6f503c6add874f1a801ac66d97cb00550945f22",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "An unverified health-related claim and prayer request do not establish spam intent.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-035",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "aa5041115be52ea3f5674472d0b08afa68206c2ce08cd8758bea06681506617d",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes an upcoming channel and requests subscribers for visibility.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-036",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "a49242024df522bda74d9e9a6962940753cbfbfb90bdeafd0d307d6e069a9b97",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-037",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "786360d09191d52a2a70b5bd057cf5409d2828aebb3644d91232e7ec994d440c",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-038",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "15f773fd3812794037cb35cfc0c4d547056f79fbf68018ec74b039599293f894",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-039",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "7dc46a771df9fa0c06d9fda4f6b6fcf449eb69218a4ba6506a84a63d9e17061e",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-040",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "dc7f11aa7dfd3db611265622493aa21a3fc4c84c82cec4a1df37dc1aa0cc4d97",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-041",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "3ed6058a626e4a34a433837550b81bc75cfe999fa822c3519136e488593baa8d",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-042",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "3df755b80d4fefae7431900a4ba4c4441035438be159f2432970b820dc1b4839",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-043",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "406a9dbc9a77e671e70c9f16f4efc8d513a172cb8d6c92adfb49082c10c62f9c",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-044",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "30e460c9259a8e579b4623c00642c8faabbb4a45934361a1aeb03c7b853018cc",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes an external publishing platform as a place to share the author's content.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-045",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "493ae04a6102bf89b5f77c82633b93706f224fe4b01dc038c6e4c9aa5ea15bcf",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-046",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "aa3aba13b2f08dde72fe3bd21ffd444f80b111cbb7580cf88ce1b4adc973c5b3",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-047",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "8112f0d806e009b4e3b61465a79ecdfed33b8719fbf8023c8e02ca2cc4658107",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-048",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "fae447c28d502d2096157fa485b24666982966c5be024f1d2a057a815136b9c4",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-049",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "3cfa7e0948048e0993984ae6c9953c527ecbf8c814e2475341f9e20e65eda216",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-050",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "d8e09ff3bda4e57a194a7343b611648dc77475f1c91c11691a47028c6e14e11f",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-051",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "64851c2aaaa5fff8b7e0baada81678b7110a66b50e634ccf8eb363711eed0f60",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-052",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "e37dd8979e44d6eb21b96c38ebe12a7780bb94dff31730302f66cab0146788ec",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "medium",
+      "rationale": "Promotes an unrelated channel for mobile-technology reviews.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-053",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "9881a3f706a545c2db97e24feb04460eae703ce248d7ce9a4e1ff30aefd962d4",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes an unrelated app download with a direct download request.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-054",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "6bd1c9bb1cbdd453fb0ba138adca77c213d21e6a9ccc8596e694755c8f04abfa",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Directly asks viewers to subscribe to the author's channel.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-055",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "dd404c2826bb855bbe6015885bcc71fa1dfac2d588bfadd954f37851fd2cfd80",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Directly asks viewers to subscribe to the author's channel.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-056",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "52611e8dbb25e9096ffbe1aceca932be036b58954a6954501042578f795e163b",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Uses a short external-platform link with a request to join or follow.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-057",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "55f81749d831815b66c404754f2f2666e49ec98e524d31a3e8139a29adfa5914",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes the author's singing-cover channel.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-058",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "891d716410f005892c07596229df7754f65ebb7457e77052d20c2cb9c4f9fc3a",
+      "label": "Spam",
+      "reason_codes": [
+        "financial_solicitation"
+      ],
+      "confidence_band": "high",
+      "rationale": "Offers free financial rewards without context or verifiable terms.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-059",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "18e965e223ac99f46cd5c8dfa69814d67ac475f61125320d0d9baded8599db71",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Directs viewers to another channel with an unrelated promotion.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-060",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "97d0bbd29f3e89891c5554072309a20625cf181e106d81f399d0545765edabe6",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes the author's animation channel.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-061",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "a99e1d757c15eb54a3ed9fb74c3e04bae2eb2f4b8716a31f7eb13fb817f02fc4",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Requests that viewers follow the author on an external social platform.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-062",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "240f1274bd42391b77e35b6a807ef8dd62662c25fb8bb77fc0aa1a861674db1e",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "The music-platform link may be relevant, but ownership and promotional intent are unclear.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-063",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "a0a35f574546188b1d0e4eb2a5f81df453e30510b342039114cb3cd6f7a96637",
+      "label": "Spam",
+      "reason_codes": [
+        "financial_solicitation"
+      ],
+      "confidence_band": "medium",
+      "rationale": "Standalone referral-style link to an unrelated financial service.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-064",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "19ea43635e22be04fef1f119f9a1aa9988754d74890368c30d0ac7febb9fb84a",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes the author's music and asks viewers to check it out.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-065",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "5363ae6c9805fb01f70ea1ea4b744bfcaae01780971c432fc13ecb1dabb8188c",
+      "label": "Spam",
+      "reason_codes": [
+        "financial_solicitation"
+      ],
+      "confidence_band": "high",
+      "rationale": "Uses a reward offer and referral link to drive external sign-ups.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-066",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "f315c4eafeeb11a509a5812cf3a907217d4262d21d7512a913b51a314a461337",
+      "label": "Benign",
+      "reason_codes": [
+        "useful_link"
+      ],
+      "confidence_band": "medium",
+      "rationale": "A music-related link is presented as a related-song reference, with no direct sales or follow request.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-067",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "a0a35f574546188b1d0e4eb2a5f81df453e30510b342039114cb3cd6f7a96637",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "A standalone streaming-platform link provides too little context to classify.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-068",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "a0a35f574546188b1d0e4eb2a5f81df453e30510b342039114cb3cd6f7a96637",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "A standalone social-page link provides too little context to classify.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-069",
+      "source_group": "Psy",
+      "language": "en",
+      "content_sha256": "fc526db0155e8eda9b4b4c85750f18b42826ac986d81d8b6bb660a8bdaa5bbf1",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "A brief lead-in and store link suggest promotion, but the comment lacks enough context for a firm label.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-070",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "b27f9f1d1e7ee430b0e35d07f96c33610408f8455e95d2babce5c8d219d0a25b",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Directs viewers to an unrelated external site for movie content.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-071",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "12a146c7081c4dfa560b3aec6562925bbede0dcc3353f0fc07025abd81b067cf",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-072",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "a0a35f574546188b1d0e4eb2a5f81df453e30510b342039114cb3cd6f7a96637",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "A standalone writing-platform URL does not establish whether the link is relevant or self-promotional.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-073",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "1cd112543b9f8fa4373aafd811250264d31f32819ac98cd0ac009d2f72ca26f5",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Long-form self-promotion asks for feedback, support and views for unrelated music.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-074",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "0e78930629edf6ae7949cda92055ed4b6ea95e756f55566a3b8dc941df7512f5",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Critical opinion about an artist or video; negative sentiment alone is not spam.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-075",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "a50799caf68431983212d45dabc66afbb78d95300a6c8896c8e06212f2a0a546",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "An unrelated conversational reference; no promotional request or solicitation is present.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-076",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "b98d50b98a5fc626567b0c6b1f1fac3e2a2ce5d2b67111edc9a1f4fa4998071f",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Critical opinion about an artist or video; negative sentiment alone is not spam.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-077",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "586b660879c7424c808f0e3590374074261780a259b271f436b88aa3265d3565",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-078",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "f5e2429aed7e596068ded94df8ef6667fa6299189d9ad0fab43469be6b4dd39f",
+      "label": "Benign",
+      "reason_codes": [
+        "emoji_reaction"
+      ],
+      "confidence_band": "high",
+      "rationale": "An on-topic favorite-song reaction; emoji presence is not spam evidence.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-079",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "040745a899e237a130302b8d2ef0f55fc6420a68120b4da88dca1f41c7d43a4b",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-080",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "d97bb29c9dbdabf166380f4bb33c8dd067ceef77a63414a3839ab9855ebfc967",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-081",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "acddb71715c62385a67d924ff23378d89754976c94c2eaa6166dc33cf4cae42f",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-082",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "d557c75c199cbe4010d2e7ec5ae5b9c09136c7f68b0fcad8e71681651dcea527",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes an unrelated app and explicitly asks viewers to download it.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-083",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "e7f8c3b4cba68fc5fc6a8e5f60e59e173ede368678b14a4c0c27376c477f19af",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "medium",
+      "rationale": "Uses a channel visit as the route to a game-related promotion.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-084",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "25f9605591359ab32f28776da3d833d1a999e2d1da6baa4ca68eb9a687dde852",
+      "label": "Benign",
+      "reason_codes": [
+        "legitimate_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "A fan-community event tied to the artist's birthday and video.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-085",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "d9c78c7b1944c4267273dc2c16322ed7dcc739491ccf4e16703dadb1bd0b9870",
+      "label": "Spam",
+      "reason_codes": [
+        "financial_solicitation"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes a commercial product brand and sales destination.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-086",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "bc5930b30a01bf6719aa433b7449053f460769f821025e883a7fd044e6d25802",
+      "label": "Benign",
+      "reason_codes": [
+        "legitimate_promotion"
+      ],
+      "confidence_band": "medium",
+      "rationale": "A request to support a fan/event poster appears connected to the artist community.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-087",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "c7d3570237838b93436ae5cbbb300fddc0a5bc7d31a59d536a9099ad9ac86b9a",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes the author's cover version and asks viewers to visit the channel.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-088",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "ec49f4249c9bdb6b5c6cb5511c87e6c135d545e19ef0e60d620101c651aec11f",
+      "label": "Spam",
+      "reason_codes": [
+        "engagement_bait"
+      ],
+      "confidence_band": "high",
+      "rationale": "Requests subscriber growth unrelated to the video's discussion.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-089",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "6cecca74c7a57d346acf95345fcab50589391e8f214dcc4f3c0450536728f83d",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-090",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "5376009619a46a27949012bc0273da64534092a2d20247d1017965e5fa36173c",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-091",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "faa2b0eb95a7e40992b3ec1491e6b84d7a32068e97b96f7975258afe2178f864",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-092",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "67b8ffbdaf4a20423207f9194e8cfadee2739690a9378fbd87704c5692dae4d8",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Asks viewers to like an unrelated external page.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-093",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "a0a35f574546188b1d0e4eb2a5f81df453e30510b342039114cb3cd6f7a96637",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "A standalone music-platform link may be relevant or self-promotional; context is missing.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-094",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "0f5b452ecff6c2c94030c1898325309d23f1fa2cba835b6bbb40dbcc9f6e1f6b",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-095",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "05380433124d82818578177dcc1189aac79d588844fa1ab87b4e3d7042eaa333",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-096",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "24fa7c1356797947a9dcfd89acc14830d486a9c0fdf457fdf16ff2bb4a779bbd",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-097",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "2ce1074fdc15fcb6cc9c27b82547af53b498a54094cb12b94a831c90176806a9",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-098",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "8612a614ef972ac2a09035a5b15944153a83817aca96378e5d4f13801f34eaf9",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Critical opinion about an artist or video; negative sentiment alone is not spam.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-099",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "2ef8cd88fbc9a2b2e9537bafac045c1de780ae4b066513011189c71aa23011a1",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Critical opinion about an artist or video; negative sentiment alone is not spam.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-100",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "6cb5162896a9e5a153d4f68243d13735be27473ddb27e6597ac4c5c49cccf700",
+      "label": "Spam",
+      "reason_codes": [
+        "financial_solicitation"
+      ],
+      "confidence_band": "high",
+      "rationale": "Presents a product sales pitch and directs viewers to purchase it.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-101",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "fead15045ba357725b4c584241cfbeadc924905d8436df622a3c9d31025e7c78",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Expresses a view-count hope but does not direct viewers to a channel or demand engagement.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-102",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "2b190374b50172ff62fb8c31aa4e0a95388170a980abc04871c73355ae6e123c",
+      "label": "Unsure",
+      "reason_codes": [
+        "financial_solicitation"
+      ],
+      "confidence_band": "low",
+      "rationale": "A personal fundraiser for pet care may be genuine; the text alone cannot establish legitimacy.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-103",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "75e94ad18edf0a01dcc718c93f4248e79821b9a5f58f9971e2530369748a79da",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-104",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "1322e62660750fd6f62f22886b56965d517f10082bc99207ffa17f794217e521",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-105",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "7d8989916d6dfd019b6fbc85f5c17e26f3976e635063bef09bdfc95eea4a0e3f",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-106",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "2a19bd9987c2da43f10453c15362346d97b9eaee3314d6536297c95e5f52d0fe",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-107",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "ff91baf403b6e51033f7f40e5f2905310570a42d915be57d9db06fadd9ba7f04",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-108",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "83eace9de0ceae1ea47e633782ca70696fcd278429871cd39b93258a5320e5b7",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes a new channel and asks viewers to subscribe.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-109",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "0cf81286848435385cc63201dce41ea76ab338d6c7e9cc033203c554dc04fdf7",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-110",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "3d7566e7429c0bd11d8bd369ed92f0ce4b1260af6b2b0360f6324486cd544b6a",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Promotes an unrelated social page and asks viewers to like it.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-111",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "3e433c9121df460a3251c22a75f7b8ad4d32a14750fb3b01e447365dd8461bed",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-112",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "616fe16cad18c66d814b84a0c27211120ee95b1b35349e27202eb412ee22f8f4",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-113",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "3b35821e9267e7b6409eef5b978d8a987f878f55b2af7c7c888522c27946e45f",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-114",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "4e2b9751a016093c97af4e26cafc2aebae2ed9b43c5ccfd4648462fee1edd8e9",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-115",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "0347f8ae9c244c31e03f20ee1618226e5d44518fd16678d0dcae1bd21eff2be3",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    },
+    {
+      "item_id": "review-116",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "ecc590d8b4d0478a390dc488b6dec479a1f07e0e20ff8f6605c1f05b2bae4ce5",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "The text is unclear and its external link has no verifiable context.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-117",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "a0a35f574546188b1d0e4eb2a5f81df453e30510b342039114cb3cd6f7a96637",
+      "label": "Unsure",
+      "reason_codes": [
+        "language_uncertain"
+      ],
+      "confidence_band": "low",
+      "rationale": "A standalone video-platform URL has no explanation of its relevance.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "retained_unsure",
+        "note": "Retained Unsure because the available comment text does not resolve intent or destination."
+      }
+    },
+    {
+      "item_id": "review-118",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "50c79698e485070428c0f99899a624b8f2f70512992a9a0d24a757c1faf261c2",
+      "label": "Spam",
+      "reason_codes": [
+        "off_platform_contact"
+      ],
+      "confidence_band": "high",
+      "rationale": "Asks viewers to like an unrelated external page.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-119",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "5773e6399efd949cbc1b60bfa6eecc55bde8fd8b1daee19257d3179021a78190",
+      "label": "Spam",
+      "reason_codes": [
+        "self_promotion"
+      ],
+      "confidence_band": "high",
+      "rationale": "Directly asks viewers to visit the author's channel.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for a plausible on-topic or legitimate-promotion reading; the unsolicited promotional action remains clear."
+      }
+    },
+    {
+      "item_id": "review-120",
+      "source_group": "KatyPerry",
+      "language": "en",
+      "content_sha256": "7e1ea52a5fa6016c7875143882d71ac779858612cd7f16b78a5adc04a8a355a1",
+      "label": "Benign",
+      "reason_codes": [
+        "ordinary_discussion"
+      ],
+      "confidence_band": "high",
+      "rationale": "On-topic opinion, question, joke or reaction; no unsolicited promotional action is evident.",
+      "self_review": {
+        "method": "same_model_adversarial_false_positive_check",
+        "status": "completed",
+        "outcome": "confirmed",
+        "note": "Rechecked for promotional intent; the text is ordinary discussion or relevant fan participation."
+      }
+    }
+  ]
+}
