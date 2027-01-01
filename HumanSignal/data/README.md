@@ -34,6 +34,21 @@ Give the exact same CSV independently to two reviewers. They should not discuss 
 
 The merge reports observed agreement and three-label Cohen's kappa. Disagreements are marked for a third-person adjudication; do not auto-resolve them by majority vote when only two reviewers exist.
 
+6. Prepare only the disagreement rows for the third reviewer:
+
+       python HumanSignal/data/prepare_adjudication_queue.py \
+         --merged labels/merged.csv \
+         --output labels/adjudication_queue.csv
+
+7. The third reviewer imports that queue into the same local workbench and exports labels. Apply those adjudications with:
+
+       python HumanSignal/data/apply_adjudication.py \
+         --merged labels/merged.csv \
+         --adjudicator labels/adjudicator.csv \
+         --output labels/adjudicated.csv
+
+The final file preserves both initial labels and the third reviewer's decision. The third reviewer, not a majority-vote rule, supplies the final label for each disagreement.
+
 ## Build and validate
 
 The builder downloads only the three pinned CSV files from the audited source repository. It uses no YouTube API and does not scrape live comments. Raw source CSVs are temporary unless a source directory is explicitly supplied.
@@ -61,3 +76,4 @@ Do not commit private reviewer exports, workbooks, raw source CSVs or any new us
 - The extension uses only its existing small pattern vocabulary; it does not load this folder.
 - This reference set is single-reviewer and historical. It cannot support claims about present-day multilingual or emoji-heavy YouTube spam.
 - The 120-row queue is not labelled yet. Do not claim new Criterion double-reviewed labels until two completed exports and adjudication are available.
+- Three historical source records are retained for audit counts but their text is withheld by a safety filter and excluded from text-based scoring.

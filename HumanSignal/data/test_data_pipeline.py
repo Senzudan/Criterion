@@ -7,6 +7,8 @@ from pathlib import Path
 from build_dataset import clean_content, fnv1a, reviewed_record, select_review_queue
 from evaluate_predictions import evaluate, metrics
 from merge_reviewers import cohen_kappa, merge_exports
+from prepare_adjudication_queue import prepare_queue
+from apply_adjudication import apply_adjudication
 from validate_dataset import validate
 
 
@@ -107,11 +109,64 @@ class DataPipelineTests(unittest.TestCase):
             self.assertTrue(merged[0]["needs_adjudication"])
             self.assertEqual(summary["adjudication_required"], 1)
 
+ 
+    def test_prepare_adjudication_queue_contains_only_disagreements(self):
+        with tempfile.TemporaryDirectory() as folder:
+            merged = Path(folder) / "merged.csv"
+            queue = Path(folder) / "queue.csv"
+            text_a = base64.b64encode("one disputed item".encode()).decode()
+            text_b = base64.b64encode("one agreed item".encode()).decode()
+            header = [
+                "row_index", "source_group", "reviewer_a_label", "reviewer_b_label",
+                "needs_adjudication", "comment_text_base64"
+            ]
+            with merged.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(header)
+                writer.writerow(["1", "Psy", "Spam", "Benign", "True", text_a])
+                writer.writerow(["2", "Psy", "Benign", "Benign", "False", text_b])
+            self.assertEqual(prepare_queue(merged, queue), 1)
+            with queue.open("r", encoding="utf-8", newline="") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["text"], "one disputed item")
+
+    def test_apply_adjudication_requires_exact_disagreement_set(self):
+        with tempfile.TemporaryDirectory() as folder:
+            merged = Path(folder) / "merged.csv"
+            export = Path(folder) / "adjudicator.csv"
+            output = Path(folder) / "final.csv"
+            encoded = base64.b64encode("disputed item".encode()).decode()
+            with merged.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow([
+                    "row_index", "source_group", "reviewer_a_label",
+                    "reviewer_b_label", "needs_adjudication",
+                    "reviewer_a_reasons", "reviewer_b_reasons",
+                    "comment_text_base64"
+                ])
+                writer.writerow(["7", "Psy", "Spam", "Benign", "True", "", "", encoded])
+            with export.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow([
+                    "row_index", "source_group", "language", "label",
+                    "reasons", "comment_text_base64"
+                ])
+                writer.writerow(["1", "Psy", "en", "Unsure", "language_uncertain", encoded])
+            summary = apply_adjudication(merged, export, output)
+            self.assertEqual(summary["adjudicated_items"], 1)
+            with output.open("r", encoding="utf-8", newline="") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual(rows[0]["final_label"], "Unsure")
+            self.assertEqual(rows[0]["reviewer_a_label"], "Spam")
+            self.assertEqual(rows[0]["reviewer_b_label"], "Benign")
+
     def test_committed_dataset_and_queue_validate(self):
         summary = validate(Path(__file__).parent)
         self.assertEqual(summary["reviewed_rows"], 866)
         self.assertEqual(summary["queue_rows"], 120)
         self.assertEqual(summary["excluded_rows"], 3)
+        self.assertEqual(summary["scoring_eligible_rows"], 863)
 
 
 if __name__ == "__main__":
