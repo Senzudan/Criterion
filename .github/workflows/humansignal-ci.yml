@@ -137,8 +137,12 @@ jobs:
             echo 'Generated dependency/cache directories must not be committed.'
             exit 1
           fi
-          if find HumanSignal site -type f \( -name '*.pyc' -o -name '.DS_Store' -o -name '*.csv' -o -name '*.jsonl' -o -name '*.jsonl.gz' \) ! -path 'HumanSignal/data/reviewed_comments.jsonl' ! -path 'HumanSignal/data/review_queue.csv' -print -quit | grep -q .; then
+          if find HumanSignal site -type f \( -name '*.pyc' -o -name '.DS_Store' -o -name '*.csv' -o -name '*.jsonl' -o -name '*.jsonl.gz' -o -name '*.xlsx' -o -name '*.xls' -o -name '*.sqlite' \) ! -path 'HumanSignal/data/reviewed_comments.jsonl' ! -path 'HumanSignal/data/review_queue.csv' -print -quit | grep -q .; then
             echo 'Raw data exports and generated local files must not be committed.'
+            exit 1
+          fi
+          if find . -path './.git' -prune -o -type d \( -name labels -o -name reviewer-exports -o -name private-data \) -print -quit | grep -q .; then
+            echo 'Private reviewer workspaces must stay outside the repository.'
             exit 1
           fi
           if grep -R -n -E 'chatgpt|openai|codex|co-authored-by' --exclude-dir=node_modules --exclude=humansignal-ci.yml HumanSignal site .github README.md; then
