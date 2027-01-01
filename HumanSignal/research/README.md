@@ -37,9 +37,12 @@ Criterion now has a conservative link-free campaign cue: financial context + tic
 
 The script train_classifier.py uses character TF-IDF n-grams (1–4), emoji/structure/campaign features, Logistic Regression and GroupKFold by video/source. It accepts id, video_id (or video_name/source_group), text (or the workbench comment_text_base64) and label.
 
-The YouTube API policy has a default restriction on derived metrics and a 30-day refresh/delete requirement for covered comment text. A separate amended policy allows selected derived metrics only for audited developers whose analytics use case has been accepted; it is not blanket permission for Criterion to train on API-sourced comments. The raw comment text still follows the 30-day rule. See the official [Developer Policies](https://developers.google.com/youtube/terms/developer-policies) and [Additional Derived Metrics Policy](https://developers.google.com/youtube/terms/derived-metrics-policy).
-
     python -m pip install -r research/requirements.txt
     python research/train_classifier.py path/to/labelled.csv --rights-cleared
 
 The flag is an operator reminder, not legal permission. Scores are decision-function scores, not calibrated probabilities. The model is not an authorship detector and is not connected to the extension.
+
+
+## Compact extension data pack
+
+The extension bundles only the short, versioned vocabulary in extension/src/core/pattern-pack.ts, with a 2 KiB serialized budget. The hand-authored 32-row synthetic regression fixture lives outside the extension build in HumanSignal/evaluation and is not training data or a benchmark.
