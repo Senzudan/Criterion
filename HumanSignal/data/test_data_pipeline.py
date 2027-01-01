@@ -269,5 +269,36 @@ class DataPipelineTests(unittest.TestCase):
                 merge_exports(first, second, queue_path=queue)
 
 
+    def test_queue_screen_withholds_adult_and_sensitive_personal_disclosures(self):
+        self.assertTrue(contains_queue_safety_exclusion("Adult promotional material"))
+        self.assertTrue(contains_queue_safety_exclusion("I am bisexual and I am promoting a channel"))
+        self.assertTrue(contains_queue_safety_exclusion("I am homeless and asking strangers for help"))
+        self.assertFalse(contains_queue_safety_exclusion("I love this song and its soundtrack"))
+
+    def test_queue_screen_withholds_dangerous_prank_challenges(self):
+        self.assertTrue(
+            contains_queue_safety_exclusion(
+                "A prank involving pouring a bucket of ice water over strangers"
+            )
+        )
+
+    def test_merge_rejects_partial_exports_when_queue_argument_is_omitted(self):
+        queue_path = Path(__file__).with_name("review_queue.csv")
+        with queue_path.open("r", encoding="utf-8-sig", newline="") as handle:
+            first_queue_row = next(csv.DictReader(handle))
+        encoded = base64.b64encode(first_queue_row["content"].encode()).decode()
+        with tempfile.TemporaryDirectory() as folder:
+            first = Path(folder) / "a.csv"
+            second = Path(folder) / "b.csv"
+            header = ["row_index", "source_group", "language", "label", "reasons", "comment_text_base64"]
+            for path in (first, second):
+                with path.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.writer(handle)
+                    writer.writerow(header)
+                    writer.writerow(["1", first_queue_row["source_group"], "en", "Benign", "ordinary_discussion", encoded])
+            with self.assertRaisesRegex(ValueError, "complete queue"):
+                merge_exports(first, second)
+
+
 if __name__ == "__main__":
     unittest.main()
