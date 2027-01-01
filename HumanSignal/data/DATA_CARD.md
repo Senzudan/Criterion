@@ -37,9 +37,9 @@ The source review labels are one person's application of an external policy. The
 
 The upstream audit reviewed selected comments using a written spam policy. In the reviewed subset, 576 were classified Spam, 289 Benign and one Unsure. The source audit reports 88 corrections to the original labels in the full reviewed release. Both the original source label and the audit decision are retained as separate fields.
 
-The 120-row `review_queue.csv` is a separate pilot drawn from previously unaudited training rows, stratified by two videos and the original source label. It contains no label column. The original source labels are publicly available upstream, so this is label-hidden but not cryptographically blinded.
+The 120-row `review_queue.csv` is a separate pilot drawn from previously unaudited training rows, stratified by two videos and the original source label. The CSV contains no label column. However, the repository also contains a separate provisional AI annotation file for the same queue, and original source labels are public upstream. Reviewers with repository access must finish their own exports before inspecting the AI file. The workflow is not cryptographically blinded.
 
-Two reviewers should annotate the exact same queue independently. Their exports are compared with observed agreement and three-label Cohen's kappa. Disagreements can be exported to a third reviewer; the third reviewer's decision becomes the recorded adjudication. No new Criterion double-reviewed labels are claimed until those human exports exist.
+Two reviewers should annotate the exact same queue independently. Their exports are compared with observed agreement and three-label Cohen's kappa. The merge tool validates queue coverage and reason tags but cannot verify that the exports came from distinct people. Disagreements can be exported to a third reviewer; the third reviewer's decision becomes the recorded adjudication. No new Criterion double-reviewed labels are claimed until those human exports exist.
 
 ## AI-assisted provisional annotations
 
