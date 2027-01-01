@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 from collections import defaultdict
@@ -60,22 +61,16 @@ def word_tokens(text: str) -> list[str]:
     return re.findall(r"[^\W_]+", text, flags=re.UNICODE)
 
 
+def is_repeatable(text: str) -> bool:
+    return len(text) >= MIN_REPEAT_CHARACTERS or len(word_tokens(text)) >= MIN_REPEAT_WORDS
+
+
 def emoji_parts(text: str) -> list[str]:
     return EMOJI.findall(text)
 
 
-def emoji_share(text: str, emoji_count: int) -> float:
-    compact = "".join(text.split())
-    grapheme_approx = max(1, len(compact))
-    return emoji_count / grapheme_approx
-
-
-def repeat_strength(count: int) -> str:
-    if count >= 5:
-        return "strong"
-    if count >= 3:
-        return "moderate"
-    return "weak"
+def stable_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
 def shingles(tokens: list[str]) -> set[tuple[str, str, str]]:
@@ -91,8 +86,8 @@ def jaccard(left: set[tuple], right: set[tuple]) -> float:
     return len(left & right) / len(left | right)
 
 
-def link_hosts(text: str, supplied: tuple[str, ...] | list[str] | None = None) -> list[str]:
-    hosts = {host.lower().removeprefix("www.") for host in (supplied or []) if host}
+def external_hosts(text: str, supplied: list[str] | tuple[str, ...] | None = None) -> list[str]:
+    hosts = {str(host).lower().removeprefix("www.") for host in (supplied or []) if host}
     for match in LINK.findall(text):
         value = match if match.lower().startswith(("http://", "https://")) else f"https://{match}"
         try:
@@ -104,148 +99,132 @@ def link_hosts(text: str, supplied: tuple[str, ...] | list[str] | None = None) -
     return sorted(hosts)
 
 
-def _attach_group(
-    results: list[Result],
-    indices: list[int],
-    signal: Signal,
-) -> None:
-    if not indices:
-        return
+def append_group(results: list[Result], indices: list[int], signal: Signal) -> None:
     for position, index in enumerate(indices):
-        existing = results[index]
+        current = results[index]
         results[index] = Result(
-            comment_id=existing.comment_id,
-            signals=existing.signals + (signal,),
-            first_in_group=existing.first_in_group or position == 0,
-            group_size=max(existing.group_size, len(indices)),
-            skipped=existing.skipped,
+            current.comment_id,
+            current.signals + (signal,),
+            current.first_in_group or position == 0,
+            max(current.group_size, len(indices)),
+            current.skipped,
         )
 
 
-def analyze(comments: list[tuple[str, str] | tuple[str, str, list[str] | tuple[str, ...]]]) -> list[Result]:
-    """Analyse one bounded batch. Outputs content evidence, never author or authenticity labels."""
-    sample = comments[:MAX_COMMENTS]
+def analyze(
+    comments: list[tuple[str, str] | tuple[str, str, list[str] | tuple[str, ...]]],
+) -> list[Result]:
+    """Return deterministic, bounded content-pattern evidence, never identity/authorship labels."""
     rows: list[dict[str, object]] = []
     results: list[Result] = []
-    seen_ids: set[str] = set()
+    id_counts: dict[str, int] = defaultdict(int)
+    sample = comments[:MAX_COMMENTS]
+    for comment in sample:
+        id_counts[str(comment[0])] += 1
 
     for item in sample:
         comment_id = str(item[0])
-        text = str(item[1])
-        supplied_hosts = item[2] if len(item) >= 3 else ()
-        duplicate_id = comment_id in seen_ids
-        seen_ids.add(comment_id)
-        skipped = "too-long" if len(text) > MAX_COMMENT_LENGTH else None
-        normalized = normalize(text) if skipped is None else ""
-        tokens = word_tokens(normalized)
-        emoji = emoji_parts(text)
-        hosts = link_hosts(text, supplied_hosts if isinstance(supplied_hosts, (list, tuple)) else [])
+        original = str(item[1])
+        supplied = item[2] if len(item) >= 3 else ()
+        skipped = "too-long" if len(original) > MAX_COMMENT_LENGTH else None
+        normalized = normalize(original) if skipped is None else ""
         rows.append({
             "id": comment_id,
-            "text": text,
+            "text": original,
             "normalized": normalized,
-            "tokens": tokens,
-            "emoji": emoji,
-            "hosts": hosts,
-            "duplicate_id": duplicate_id,
+            "tokens": word_tokens(normalized),
+            "emoji": emoji_parts(original),
+            "hosts": external_hosts(original, supplied if isinstance(supplied, (list, tuple)) else []),
+            "unique_id": id_counts[comment_id] == 1,
         })
         results.append(Result(comment_id, (), skipped=skipped))
 
-    # Exact text groups exclude short, common phrases and repeated adapter IDs.
     exact_groups: dict[str, list[int]] = defaultdict(list)
     for index, row in enumerate(rows):
-        if row["duplicate_id"] or not row["normalized"]:
-            continue
-        tokens = row["tokens"]
-        text = str(row["normalized"])
-        if len(text) >= MIN_REPEAT_CHARACTERS or len(tokens) >= MIN_REPEAT_WORDS:
-            exact_groups[text].append(index)
+        normalized = str(row["normalized"])
+        if row["unique_id"] and normalized and is_repeatable(normalized):
+            link_key = ",".join(row["hosts"])
+            exact_groups[normalized + "\0" + link_key].append(index)
     for fingerprint, indices in exact_groups.items():
         if len(indices) < 2:
             continue
         count = len(indices)
-        _attach_group(
+        strength = "strong" if count >= 5 else "moderate" if count >= 3 else "weak"
+        append_group(
             results,
             indices,
             Signal(
                 "exact-repeat",
-                f"The same normalized wording appears in {count} currently loaded comments. The first rendered copy stays visible.",
-                repeat_strength(count),
-                f"exact-{hash(fingerprint) & 0xFFFFFFFF:08x}",
+                f"The same normalized wording and link destinations appear in {count} currently loaded comments. The first rendered copy stays visible.",
+                strength,
+                f"exact-{stable_hash(fingerprint)}",
                 count,
             ),
         )
 
-    # Emoji presence is a weak observation; identical emoji sequences across a group are stronger.
     emoji_groups: dict[str, list[int]] = defaultdict(list)
     for index, row in enumerate(rows):
-        if row["duplicate_id"]:
+        if not row["unique_id"]:
             continue
-        parts = row["emoji"]
-        if len(parts) >= 3:
-            signature = "".join(parts)
-            emoji_groups[signature].append(index)
-            share = emoji_share(str(row["text"]), len(parts))
-            if share >= 0.25:
-                existing = results[index]
-                results[index] = Result(
-                    existing.comment_id,
-                    existing.signals + (
-                        Signal(
-                            "emoji-style",
-                            f"Emoji-rich wording ({len(parts)} emoji grapheme(s)); this is a review cue, not spam proof.",
-                            "weak",
-                            count=len(parts),
-                        ),
-                    ),
-                    existing.first_in_group,
-                    existing.group_size,
-                    existing.skipped,
-                )
+        emojis = row["emoji"]
+        if not emojis:
+            continue
+        current = results[index]
+        results[index] = Result(
+            current.comment_id,
+            current.signals + (
+                Signal(
+                    "emoji-style",
+                    f"{len(emojis)} emoji grapheme(s) are present. This is a style cue only, not evidence of spam or AI authorship.",
+                    "weak",
+                    count=len(emojis),
+                ),
+            ),
+            current.first_in_group,
+            current.group_size,
+            current.skipped,
+        )
+        if len(emojis) >= 3:
+            emoji_groups["".join(emojis)].append(index)
+
     for signature, indices in emoji_groups.items():
-        unique_indices = list(dict.fromkeys(indices))
-        if len({str(rows[index]["id"]) for index in unique_indices}) < 3:
+        if len(indices) < 3:
             continue
-        _attach_group(
+        append_group(
             results,
-            unique_indices,
+            indices,
             Signal(
                 "emoji-pattern",
-                f"The same sequence of 3 or more emoji appears in {len(unique_indices)} comments. Repetition is review evidence; emoji use alone is not.",
+                f"The same sequence of 3 or more emoji appears in {len(indices)} comments. Repetition is review evidence; emoji use alone is not.",
                 "moderate",
-                f"emoji-{hash(signature) & 0xFFFFFFFF:08x}",
-                len(unique_indices),
+                f"emoji-{stable_hash(signature)}",
+                len(indices),
             ),
         )
 
-    # Promotional phrase plus external link; a link alone never triggers a signal.
     promo_groups: dict[tuple[str, str], list[int]] = defaultdict(list)
     for index, row in enumerate(rows):
-        if row["duplicate_id"]:
+        if not row["unique_id"]:
             continue
         match = PROMO.search(str(row["text"]))
         hosts = row["hosts"]
-        if not match or not hosts:
-            continue
-        host = str(hosts[0])
-        promo_groups[(host, match.group(0).casefold())].append(index)
+        if match and hosts:
+            promo_groups[(str(hosts[0]), match.group(0).casefold())].append(index)
     for (host, phrase), indices in promo_groups.items():
         count = len(indices)
-        strength = "strong" if count >= 3 else "moderate"
-        _attach_group(
+        append_group(
             results,
             indices,
             Signal(
                 "promo-link",
                 f"Promotional wording ({phrase}) appears with an external link ({host}); legitimate promotion is possible.",
-                strength,
-                f"promo-{host}-{phrase}",
+                "strong" if count >= 3 else "moderate",
+                f"promo-{stable_hash(host + '|' + phrase)}",
                 count,
                 host,
             ),
         )
 
-    # Near-duplicate groups use 3-word shingles. They are never strong on their own.
     parents = list(range(len(rows)))
 
     def find(value: int) -> int:
@@ -259,9 +238,9 @@ def analyze(comments: list[tuple[str, str] | tuple[str, str, list[str] | tuple[s
         if a != b:
             parents[b] = a
 
-    shingle_sets = []
+    shingle_sets: list[set[tuple[str, str, str]]] = []
     for row in rows:
-        tokens = row["tokens"] if not row["duplicate_id"] else []
+        tokens = row["tokens"] if row["unique_id"] and row["normalized"] and is_repeatable(str(row["normalized"])) else []
         shingle_sets.append(shingles(tokens))
     for left in range(len(rows)):
         if not shingle_sets[left]:
@@ -272,23 +251,21 @@ def analyze(comments: list[tuple[str, str] | tuple[str, str, list[str] | tuple[s
             if jaccard(shingle_sets[left], shingle_sets[right]) >= NEAR_DUPLICATE_THRESHOLD:
                 union(left, right)
     near_groups: dict[int, list[int]] = defaultdict(list)
-    for index, tokens in enumerate(shingle_sets):
-        if tokens:
+    for index, values in enumerate(shingle_sets):
+        if values:
             near_groups[find(index)].append(index)
     for indices in near_groups.values():
-        unique_indices = list(dict.fromkeys(indices))
-        if len(unique_indices) < 2:
+        if len(indices) < 2:
             continue
-        count = len(unique_indices)
-        _attach_group(
+        append_group(
             results,
-            unique_indices,
+            indices,
             Signal(
                 "near-repeat",
-                f"High 3-word-shingle overlap with {count} comments; lexical similarity can also occur in normal conversation.",
-                "moderate" if count >= 3 else "weak",
-                f"near-{min(unique_indices)}-{max(unique_indices)}",
-                count,
+                f"High 3-word-shingle overlap with {len(indices)} comments; lexical similarity can also occur in normal conversation.",
+                "moderate" if len(indices) >= 3 else "weak",
+                f"near-{stable_hash('|'.join(sorted(str(rows[i]['normalized']) for i in indices)))}",
+                len(indices),
             ),
         )
 
