@@ -69,7 +69,12 @@ def cohen_kappa(left: list[str], right: list[str]) -> float:
     return (observed - expected) / (1 - expected)
 
 
-def merge_exports(\n    first_path: Path,\n    second_path: Path,\n    *,\n    queue_path: Path | None = None,\n) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def merge_exports(
+    first_path: Path,
+    second_path: Path,
+    *,
+    queue_path: Path | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     first = load_export(first_path)
     second = load_export(second_path)
     if not first or first.keys() != second.keys():
