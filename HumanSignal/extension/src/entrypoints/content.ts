@@ -156,6 +156,15 @@ export default defineContentScript({
       return { comments, total, batchEnd: Math.min(total, batchStart + selected.length) };
     }
 
+    function remember(set: Set<string>, id: string): void {
+      set.add(id);
+      while (set.size > 10_000) {
+        const oldest = set.values().next().value as string | undefined;
+        if (!oldest) break;
+        set.delete(oldest);
+      }
+    }
+
     function syncActionButton(button: HTMLButtonElement, hidden: boolean): void {
       button.textContent = hidden ? "Show comment" : "Hide comment";
       button.setAttribute("aria-expanded", String(!hidden));
@@ -164,7 +173,7 @@ export default defineContentScript({
     function showComment(comment: CommentRecord, remember: boolean): void {
       comment.element.querySelector<HTMLElement>("#content-text")?.classList.remove("criterion-hidden");
       if (remember) {
-        userShown.add(comment.id);
+        remember(userShown, comment.id);
         manuallyHidden.delete(comment.id);
       }
       const button = comment.element.querySelector<HTMLButtonElement>(".criterion-review .criterion-toggle");
@@ -173,7 +182,7 @@ export default defineContentScript({
 
     function hideComment(comment: CommentRecord): void {
       comment.element.querySelector<HTMLElement>("#content-text")?.classList.add("criterion-hidden");
-      manuallyHidden.add(comment.id);
+      remember(manuallyHidden, comment.id);
       userShown.delete(comment.id);
       const button = comment.element.querySelector<HTMLButtonElement>(".criterion-review .criterion-toggle");
       if (button) syncActionButton(button, true);
@@ -234,8 +243,24 @@ export default defineContentScript({
       syncActionButton(toggle, hidden);
       toggle.addEventListener("click", () => {
         const isHidden = content.classList.contains("criterion-hidden");
-        if (isHidden) showComment(comment, true);
-        else hideComment(comment);
+        if (isHidden) {
+          showComment(comment, true);
+          panel.querySelector(".criterion-wrong")?.remove();
+        } else {
+          hideComment(comment);
+          if (!panel.querySelector(".criterion-wrong")) {
+            const wrong = document.createElement("button");
+            wrong.type = "button";
+            wrong.className = "criterion-action criterion-wrong";
+            wrong.textContent = "This was wrong";
+            wrong.addEventListener("click", () => {
+              noteWrongHide(comment);
+              panel.querySelector(".criterion-wrong")?.remove();
+              updateSummary(lastComments, lastResults, settings, lastTotal, lastBatchEnd);
+            });
+            panel.append(wrong);
+          }
+        }
         updateSummary(lastComments, lastResults, settings, lastTotal, lastBatchEnd);
       });
       panel.append(toggle);
@@ -243,7 +268,7 @@ export default defineContentScript({
       if (hidden) {
         const wrong = document.createElement("button");
         wrong.type = "button";
-        wrong.className = "criterion-action";
+        wrong.className = "criterion-action criterion-wrong";
         wrong.textContent = "This was wrong";
         wrong.addEventListener("click", () => {
           noteWrongHide(comment);
@@ -371,6 +396,10 @@ export default defineContentScript({
         }
         const settings = await readSettings();
         if (!settings.disclosureAccepted || settings.viewMode === "off") {
+          manuallyHidden.clear();
+          userShown.clear();
+          sessionDuplicates.clear();
+          batchStart = 0;
           document.querySelectorAll<HTMLElement>("ytd-comment-thread-renderer").forEach((element) => {
             const content = element.querySelector<HTMLElement>("#content-text");
             content?.classList.remove("criterion-hidden");
@@ -387,15 +416,22 @@ export default defineContentScript({
         }
         const results = analyzeComments(comments);
         const byId = new Map(comments.map((comment) => [comment.id, comment]));
+
+        // Populate the session index before rendering so the first item receives
+        // the group's final count as well as every later copy.
+        for (const comment of comments) {
+          const contextKey = comment.linkHosts.slice().sort().join(",");
+          sessionDuplicates.observe(comment.id, comment.text, contextKey);
+        }
+
         for (const result of results) {
           const comment = byId.get(result.commentId);
           if (!comment) continue;
           const contextKey = comment.linkHosts.slice().sort().join(",");
           const group = sessionDuplicates.observe(comment.id, comment.text, contextKey);
           result.signals = result.signals.filter((signal) => signal.kind !== "exact-repeat");
-          result.firstInGroup = false;
+          result.firstInGroup = Boolean(group && comment.id === group.firstId);
           if (group) {
-            result.firstInGroup = comment.id === group.firstId;
             result.groupSize = group.count;
             result.signals.push({
               kind: "exact-repeat",
