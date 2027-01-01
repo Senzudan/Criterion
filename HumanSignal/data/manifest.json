@@ -77,7 +77,8 @@
     "language": "English",
     "labels_included": false,
     "purpose": "Label-hidden second-review pilot; give the same queue independently to two reviewers and keep exports separate.",
-    "caution": "Original labels are public in the upstream source; this file omits labels but is not cryptographically blinded."
+    "caution": "Original labels are public in the upstream source; this file omits labels but is not cryptographically blinded.",
+    "safety_screen": "queue safety screen v3; age-sensitive, dangerous-stunt and sensitive personal-disclosure text is excluded before sampling."
   },
   "data_minimisation": [
     "Author names and comment IDs removed.",
@@ -99,5 +100,20 @@
     "excluded_reason": "Sensitive comment text is withheld from the public repository snapshot and excluded from text-based scoring.",
     "eligible_binary_test_rows": 578,
     "eligible_binary_validation_rows": 273
+  },
+  "ai_annotations": {
+    "file": "ai_annotations.json",
+    "records": 120,
+    "status": "provisional AI-assisted labels",
+    "label_counts": {
+      "Benign": 63,
+      "Spam": 40,
+      "Unsure": 17
+    },
+    "reviewer_count": 1,
+    "independent_reviewers": 0,
+    "human_reviewed": false,
+    "ground_truth": false,
+    "warning": "Single-model labels with a same-model self-check; not human agreement or independent ground truth."
   }
 }
