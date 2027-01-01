@@ -1,0 +1,21 @@
+{
+  "notice": "Synthetic examples for unit testing only. Not collected from a platform and not a benchmark.",
+  "comments": [
+    {
+      "id": "s1",
+      "text": "This is a sufficiently long repeated promotional comment example."
+    },
+    {
+      "id": "s2",
+      "text": "This is a sufficiently long repeated promotional comment example."
+    },
+    {
+      "id": "s3",
+      "text": "I disagree with the conclusion, but the evidence section is useful."
+    },
+    {
+      "id": "s4",
+      "text": "Nice video!"
+    }
+  ]
+}
