@@ -1,0 +1,8 @@
+[project]
+name = "humansignal-engine"
+version = "0.1.0"
+description = "Local, explainable content-pattern heuristics for HumanSignal"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
