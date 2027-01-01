@@ -65,6 +65,14 @@ describe("analyzeComments", () => {
     expect(results.every((result) => result.signals.length === 0)).toBe(true);
   });
 
+  it("normalizes Unicode compatibility forms before duplicate comparison", () => {
+    const results = analyzeComments([
+      comment("a", "Ａ full-width comment contains repeated characters."),
+      comment("b", "A full-width comment contains repeated characters."),
+    ]);
+    expect(firstResult(results).signals.map((signal) => signal.code)).toContain("duplicate");
+  });
+
   it("bounds the number of comments processed", () => {
     const comments = Array.from({ length: 260 }, (_, index) => comment(String(index), `Unique comment number ${index} with enough detail.`));
     expect(analyzeComments(comments)).toHaveLength(250);

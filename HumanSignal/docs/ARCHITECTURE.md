@@ -22,7 +22,8 @@
 - At most 2,000 characters and 256 text nodes per comment are read.
 - Untrusted comment text is inserted only as text, never HTML.
 - If a comment exceeds the text bound, it is left unflagged and visible.
-- Processing failures restore hidden comments and remove HumanSignal UI, leaving the page visible.
+- Storage errors use a filtering-disabled fallback; other processing failures restore hidden comments and remove HumanSignal UI, leaving the page visible.
+- The adapter watches rendered comment text changes and coalesces overlapping scans.
 - IDs are page-scoped and held in a `WeakMap`.
 
 ## Current detection signals

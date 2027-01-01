@@ -13,6 +13,7 @@ export default defineContentScript({
     let sequence = 0;
     let scheduled = false;
     let processing = false;
+    let rerunRequested = false;
 
     function installStyles(): void {
       if (document.getElementById(STYLE_ID)) return;
@@ -60,7 +61,12 @@ export default defineContentScript({
       return comments;
     }
 
-    function updateComment(result: DetectionResult, comment: CommentRecord, settings: UserSettings): void {
+    function updateComment(
+      result: DetectionResult,
+      comment: CommentRecord,
+      settings: UserSettings,
+      onVisibilityChange: () => void,
+    ): void {
       const content = comment.element.querySelector<HTMLElement>("#content-text");
       const existing = comment.element.querySelector<HTMLElement>(".hs-review");
       if (!content) return;
@@ -100,6 +106,7 @@ export default defineContentScript({
         content.classList.toggle("hs-hidden", hide);
         overrides.set(comment.id, hide);
         sync();
+        onVisibilityChange();
       });
       card.append(toggle);
       const note = document.createElement("span");
@@ -158,15 +165,17 @@ export default defineContentScript({
     }
 
     function readSettings(): Promise<UserSettings> {
+      const safeFallback: UserSettings = { ...DEFAULT_SETTINGS, enabled: false, showLabels: false };
       return new Promise((resolve) => chrome.storage.local.get(DEFAULT_SETTINGS, (value: Partial<UserSettings>) => {
-        if (chrome.runtime.lastError) return resolve(DEFAULT_SETTINGS);
+        if (chrome.runtime.lastError) return resolve(safeFallback);
         resolve({ ...DEFAULT_SETTINGS, ...value });
       }));
     }
 
     async function scan(): Promise<void> {
       if (processing) {
-        schedule();
+        scheduled = false;
+        rerunRequested = true;
         return;
       }
       processing = true;
@@ -184,7 +193,7 @@ export default defineContentScript({
         const byId = new Map(comments.map((comment) => [comment.id, comment]));
         for (const result of results) {
           const comment = byId.get(result.commentId);
-          if (comment) updateComment(result, comment, settings);
+          if (comment) updateComment(result, comment, settings, () => updateSummary(comments, results, settings));
         }
         updateSummary(comments, results, settings);
       } catch {
@@ -193,6 +202,10 @@ export default defineContentScript({
         document.getElementById(PANEL_ID)?.remove();
       } finally {
         processing = false;
+        if (rerunRequested) {
+          rerunRequested = false;
+          schedule();
+        }
       }
     }
 
@@ -206,13 +219,16 @@ export default defineContentScript({
       const changed = records.some((record) => {
         const target = record.target instanceof Element ? record.target : record.target.parentElement;
         if (target?.closest(".hs-review, #humansignal-panel, #humansignal-style")) return false;
+        if (record.type === "characterData") {
+          return Boolean(target?.closest("ytd-comment-thread-renderer #content-text"));
+        }
         const nodes = [...Array.from(record.addedNodes), ...Array.from(record.removedNodes)];
         return nodes.some((node) => !(node instanceof Element) ||
           !node.matches(".hs-review, #humansignal-panel, #humansignal-style"));
       });
       if (changed) schedule();
     });
-    observer.observe(document.documentElement, { childList: true, subtree: true });
+    observer.observe(document.documentElement, { childList: true, characterData: true, subtree: true });
 
     chrome.storage.onChanged.addListener((changes: Record<string, chrome.storage.StorageChange>, area: string) => {
       if (area === "local" && ("enabled" in changes || "collapseThreshold" in changes || "showLabels" in changes)) schedule();
