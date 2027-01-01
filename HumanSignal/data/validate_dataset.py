@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from build_dataset import contains_queue_safety_exclusion
+from validate_ai_annotations import validate as validate_ai_annotations
 
 HERE = Path(__file__).parent
 EXPECTED_ROWS = 866
@@ -111,7 +112,10 @@ def validate(data_dir: Path = HERE) -> dict[str, Any]:
     if any(contains_queue_safety_exclusion(row["content"]) for row in queue):
         raise ValueError("Review queue contains content excluded by the safety filter.")
 
+    ai_summary = validate_ai_annotations(data_dir)
+
     return {
+        "ai_annotations": ai_summary,
         "reviewed_rows": len(records),
         "labels": dict(labels),
         "evaluation_roles": dict(roles),
