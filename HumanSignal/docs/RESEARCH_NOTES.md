@@ -56,3 +56,8 @@ The commentThreads.list endpoint is a paginated retrieval interface, not a spam-
 - Chrome Web Store policy updates: https://developer.chrome.com/blog/cws-policy-updates-2026
 - YTCommentVerse paper: https://arxiv.org/html/2509.11057
 - YTCommentVerse deposit: https://zenodo.org/records/15678816
+
+
+## Compact regression fixture
+
+The repository includes a 32-row, hand-authored synthetic fixture for regression examples only. It is not collected platform data, a training set or a benchmark. The extension bundles only the compact vocabulary in extension/src/core/pattern-pack.ts, limited to 2 KiB serialized; the synthetic fixture remains outside the extension build.

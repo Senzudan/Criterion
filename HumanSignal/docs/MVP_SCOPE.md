@@ -9,6 +9,7 @@ The prototype targets YouTube comment threads rendered by the current desktop we
 - Exact normalized text repetition among comment threads currently loaded in the page.
 - Very high token-overlap near-duplicates among currently loaded comment threads.
 - External links combined with a small set of promotional phrases.
+- Link-free campaign cues requiring financial context + ticker-shaped code + a call to action, or an off-platform contact invitation + a call to action. The vocabulary is shipped as a compact pattern pack capped at 2 KiB.
 
 The system does not infer author identity, account automation, intent, political position, or whether an opinion is authentic. Signals are content-level indicators only.
 
@@ -28,7 +29,7 @@ The system does not infer author identity, account automation, intent, political
 - Similarity is lexical, not semantic. It can miss paraphrases and can flag common phrases.
 - Promotional phrase matching is deliberately narrow and may miss scams or flag legitimate promotion.
 - The prototype does not use account-level or cross-video behaviour.
-- It has not been evaluated on a representative, independently labelled dataset. Do not publish accuracy claims.
+- The 32-row synthetic fixture is only a regression sample, not a benchmark. The extension does not bundle it. It has not been evaluated on a representative, independently labelled dataset. Do not publish accuracy claims.
 
 ## Next engineering gates
 

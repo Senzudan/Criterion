@@ -41,3 +41,8 @@ The script train_classifier.py uses character TF-IDF n-grams (1–4), emoji/stru
     python research/train_classifier.py path/to/labelled.csv --rights-cleared
 
 The flag is an operator reminder, not legal permission. Scores are decision-function scores, not calibrated probabilities. The model is not an authorship detector and is not connected to the extension.
+
+
+## Compact extension data pack
+
+The extension bundles only the short, versioned vocabulary in extension/src/core/pattern-pack.ts, with a 2 KiB serialized budget. The hand-authored 32-row synthetic regression fixture lives outside the extension build in HumanSignal/evaluation and is not training data or a benchmark.

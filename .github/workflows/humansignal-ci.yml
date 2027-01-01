@@ -82,6 +82,10 @@ jobs:
         run: python -m pytest -q
       - name: Compile research scripts
         run: python -m compileall -q HumanSignal/research
+      - name: Validate compact synthetic dataset
+        run: |
+          python -m unittest discover -s HumanSignal/evaluation -p 'test_*.py'
+          python HumanSignal/evaluation/validate_compact_corpus.py
 
   site-validation:
     name: Static site validation

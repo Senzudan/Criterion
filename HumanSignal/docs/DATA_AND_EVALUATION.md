@@ -44,3 +44,10 @@ Do not tune on held-out test data. Do not claim human authenticity or AI authors
 ## Rights and retention
 
 The research classifier has no downloader. API-derived data is not automatically approved for training or derived features. The --rights-cleared flag is an operator acknowledgement, not permission. Keep raw corpora private and follow source terms, legal review and documented retention/deletion schedules.
+
+
+## Compact extension data pack
+
+The extension bundles only a versioned vocabulary of promotional phrases, financial terms, action terms, contact methods and a narrow confusable-character map. Its serialized data has a hard ceiling of 2 KiB and is compiled into a few matchers once at module load. It contains no comment examples, URLs, usernames or channel data.
+
+The 32-row synthetic fixture in HumanSignal/evaluation is outside the extension build, capped at 8 KiB, and is not training data or a real-world benchmark.
