@@ -12,45 +12,65 @@ from typing import Any
 
 LABELS = ("Spam", "Benign", "Unsure")
 REQUIRED = {"row_index", "source_group", "language", "label", "reasons", "comment_text_base64"}
+ALLOWED_REASONS = {
+    "repeated_copy", "financial_solicitation", "off_platform_contact",
+    "impersonation", "engagement_bait", "emoji_reaction",
+    "meme_or_community_phrase", "ordinary_discussion", "useful_link",
+    "legitimate_promotion", "language_uncertain", "other",
+}
+DEFAULT_QUEUE_PATH = Path(__file__).with_name("review_queue.csv")
 
 
-def load_export(path: Path) -> dict[tuple[str, str, str], dict[str, str]]:
+def load_export(path: Path) -> dict[tuple[str, str, str, str], dict[str, str]]:
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         if not reader.fieldnames or not REQUIRED.issubset(reader.fieldnames):
             raise ValueError(f"{path} is not a Criterion workbench export.")
-        result = {}
+        result: dict[tuple[str, str, str, str], dict[str, str]] = {}
+        seen_row_indexes: set[str] = set()
         for row in reader:
             if row["label"] not in LABELS:
                 raise ValueError(f"Unexpected label in {path}: {row['label']!r}")
+            row_index = row["row_index"].strip()
+            source_group = row["source_group"].strip()
+            language = row["language"].strip().lower()
+            if not row_index.isdigit() or int(row_index) < 1:
+                raise ValueError(f"Invalid row_index in {path}.")
+            if not source_group or not language or row_index in seen_row_indexes:
+                raise ValueError(f"Empty or duplicate queue identity in {path}.")
+            seen_row_indexes.add(row_index)
+            reason_codes = {value for value in row["reasons"].split(";") if value}
+            if reason_codes - ALLOWED_REASONS:
+                raise ValueError(f"Unknown reason code in {path}.")
             try:
                 decoded = base64.b64decode(row["comment_text_base64"], validate=True)
                 decoded.decode("utf-8")
             except (ValueError, UnicodeDecodeError) as error:
                 raise ValueError(f"Invalid comment text in {path}.") from error
             digest = hashlib.sha256(decoded).hexdigest()
-            key = (row["row_index"], row["source_group"], digest)
+            key = (row_index, source_group, language, digest)
             if key in result:
                 raise ValueError(f"Duplicate annotation row in {path}.")
             result[key] = row
         return result
 
 
-def load_expected_queue_keys(queue_path: Path) -> set[tuple[str, str, str]]:
+def load_expected_queue_keys(queue_path: Path) -> set[tuple[str, str, str, str]]:
     """Build the exact workbench key set from the canonical queue file."""
-    expected: set[tuple[str, str, str]] = set()
+    expected: set[tuple[str, str, str, str]] = set()
     with queue_path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
-        required = {"source_group", "content"}
+        required = {"source_group", "language", "content"}
         if not reader.fieldnames or not required.issubset(reader.fieldnames):
-            raise ValueError("Canonical queue requires source_group and content columns.")
+            raise ValueError("Canonical queue requires source_group, language and content columns.")
         for row_index, row in enumerate(reader, start=1):
             text = row["content"]
             group = row["source_group"].strip()
-            if not text.strip() or not group:
+            language = row["language"].strip().lower()
+            if not text.strip() or not group or not language:
                 raise ValueError("Canonical queue contains an empty item.")
             digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-            expected.add((str(row_index), group, digest))
+            expected.add((str(row_index), group, language, digest))
     if not expected:
         raise ValueError("Canonical queue is empty.")
     return expected
@@ -73,16 +93,15 @@ def merge_exports(
     first_path: Path,
     second_path: Path,
     *,
-    queue_path: Path | None = None,
+    queue_path: Path = DEFAULT_QUEUE_PATH,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     first = load_export(first_path)
     second = load_export(second_path)
     if not first or first.keys() != second.keys():
         raise ValueError("Reviewer exports must contain exactly the same non-empty item set.")
-    if queue_path is not None:
-        expected = load_expected_queue_keys(queue_path)
-        if first.keys() != expected or second.keys() != expected:
-            raise ValueError("Reviewer exports must cover the complete queue with exactly one label per item.")
+    expected = load_expected_queue_keys(queue_path)
+    if first.keys() != expected or second.keys() != expected:
+        raise ValueError("Reviewer exports must cover the complete queue with exactly one label per item.")
     merged = []
     left_labels = []
     right_labels = []
