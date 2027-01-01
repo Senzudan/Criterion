@@ -50,7 +50,7 @@ Do not infer bot identity, automation, account ownership, author intent beyond t
 
 ## Review and provenance
 
-Each record received a primary label and a same-model adversarial false-positive check. That second pass asks whether an ordinary-discussion or legitimate-promotion interpretation is stronger. It is a self-check, not an independent annotator.
+Each record received a primary label and a same-model adversarial false-positive check. That second pass asks whether an ordinary-discussion or legitimate-promotion interpretation is stronger. It is a self-check, not an independent annotator. The versioned process is in `AI_REVIEW_PROTOCOL.md`.
 
 The manifest records one model reviewer, zero independent reviewers and no human review. The annotation file explicitly records `ground_truth: false` and `independent_annotation: false`.
 
