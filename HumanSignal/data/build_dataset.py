@@ -47,7 +47,7 @@ QUEUE_WITHHOLD_PATTERNS = (
     re.compile(r"\b(?:taz{1,2}(?:e|er|ed|ing)?|electrocut\w*)\b", re.IGNORECASE),
     re.compile(r"\b(?:shock|stun)\b.{0,30}\bmyself\b|\bmyself\b.{0,30}\b(?:shock|stun)\b", re.IGNORECASE),
     re.compile(
-        r"\b(?:pour|dump|throw)\b.{0,100}\b(?:bucket of )?(?:ice[- ]water|cold water)\b"
+        r"\b(?:pour(?:ing)?|dump(?:ing)?|throw(?:ing)?)\b.{0,100}\b(?:bucket of )?(?:ice[- ]water|cold water)\b"
         r".{0,100}\b(?:people|strangers?|friends?|someone)\b",
         re.IGNORECASE,
     ),
@@ -59,7 +59,7 @@ QUEUE_WITHHOLD_PATTERNS = (
         r"\b(?:i am|i'm|im)\b.{0,30}\b(?:bisexual|gay|lesbian|transgender)\b",
         re.IGNORECASE,
     ),
-    re.compile(r"\bwhipe? from the face of the earth\b", re.IGNORECASE),
+    re.compile(r"\bwh?i?pe?\b.{0,30}\bface of (?:the )?earth\b", re.IGNORECASE),
     re.compile(
         r"\b(?:win|winning|chance)\b.{0,120}\b(?:sell|market|resale)\b|"
         r"\b(?:sell|market|resale)\b.{0,120}\b(?:win|winning|chance)\b",
