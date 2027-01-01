@@ -118,4 +118,32 @@ describe("Criterion detector", () => {
     ]);
     expect(results.every((result) => !result.signals.some((signal) => signal.kind === "exact-repeat"))).toBe(true);
   });
+  it("detects a link-free financial ticker pitch with a call to action", () => {
+    const result = first(analyzeComments([comment("a", "Buy SPX85K token now for huge crypto profits")]));
+    expect(result.signals.some((signal) => signal.kind === "campaign-solicitation" && signal.strength === "moderate")).toBe(true);
+  });
+
+  it("detects an obfuscated WhatsApp invitation without a URL", () => {
+    const result = first(analyzeComments([comment("a", "Join my WһatsApp group for trading signals")]));
+    expect(result.signals.some((signal) => signal.kind === "campaign-solicitation")).toBe(true);
+  });
+
+  it("does not flag ordinary crypto discussion or a ticker alone", () => {
+    const results = analyzeComments([
+      comment("a", "Crypto markets were volatile today and I enjoyed the discussion."),
+      comment("b", "SPX85K")
+    ]);
+    expect(results.every((result) => result.signals.every((signal) => signal.kind !== "campaign-solicitation"))).toBe(true);
+  });
+
+  it("raises repeated link-free campaign patterns to strong evidence", () => {
+    const messages = [
+      "Buy SPX85K token now for huge crypto profits",
+      "Invest in SPX85K coin today for huge returns",
+      "Join the SPX85K token opportunity and buy now"
+    ];
+    const results = analyzeComments(messages.map((text, index) => comment(String(index), text)));
+    expect(results[0]?.signals.some((signal) => signal.kind === "campaign-solicitation" && signal.strength === "strong")).toBe(true);
+  });
+
 });

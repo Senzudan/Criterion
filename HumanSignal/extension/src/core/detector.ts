@@ -9,6 +9,15 @@ export const NEAR_DUPLICATE_THRESHOLD = 0.85;
 const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/gu;
 const EMOJI_GRAPHEME = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u20E3]/u;
 const PROMOTIONAL_LANGUAGE = /\b(giveaway|free gift|investment opportunity|telegram|whatsapp|claim now|visit my channel|dm me|limited offer|earn money|airdrop)\b/i;
+const CONFUSABLES: Record<string, string> = {
+  "а":"a", "е":"e", "о":"o", "р":"p", "с":"c", "х":"x", "і":"i", "ј":"j",
+  "ѕ":"s", "һ":"h", "у":"y", "к":"k", "м":"m", "т":"t",
+  "А":"A", "В":"B", "Е":"E", "К":"K", "М":"M", "Н":"H", "О":"O", "Р":"P", "С":"C", "Т":"T", "Х":"X"
+};
+const CONFUSABLE_CHARS = /[аепсхіјѕһукмтАВЕКМНОРСТХ]/gu;
+const FINANCIAL_CONTEXT = /\b(crypto|cryptocurrency|coin|token|ticker|trading|trade|invest|investment|profit|profits|wallet|presale|airdrop|stock|forex|market signal)\b/i;
+const CAMPAIGN_ACTION = /\b(buy|invest|join|contact|dm|message|text|send|claim|reach|ping|follow|check|visit)\b/i;
+const TICKER_PATTERN = /\${1,2}[A-Z]{2,8}\d{1,8}[A-Z]?|\b[A-Z]{2,8}\d{1,8}[A-Z]?\b/u;
 
 export function normalizeForMatch(text: string): string {
   return text.normalize("NFKC")
@@ -59,6 +68,34 @@ function jaccard(left: Set<string>, right: Set<string>): number {
   let intersection = 0;
   for (const item of left) if (right.has(item)) intersection++;
   return intersection / (left.size + right.size - intersection);
+}
+
+function foldConfusables(text: string): string {
+  return normalizeForMatch(text).replace(CONFUSABLE_CHARS, (character) => CONFUSABLES[character] ?? character);
+}
+
+function detectCampaign(text: string): { key: string; explanation: string } | null {
+  const original = text.normalize("NFKC");
+  const folded = foldConfusables(text);
+  const compact = folded.replace(/[^\p{L}\p{N}]+/gu, "");
+  const action = folded.match(CAMPAIGN_ACTION)?.[0]?.toLowerCase();
+  if (!action) return null;
+  const contact = compact.includes("whatsapp") ? "whatsapp" : compact.includes("telegram") ? "telegram" : "";
+  const ticker = original.match(TICKER_PATTERN)?.[0]?.toUpperCase() ?? "";
+  const financial = FINANCIAL_CONTEXT.test(folded);
+  if (contact) {
+    return {
+      key: "contact:" + contact + ":" + action,
+      explanation: "An invitation to move the conversation to " + contact + " appears with a call to action. Look-alike characters are normalized for this check; inspect the context before deciding.",
+    };
+  }
+  if (financial && ticker) {
+    return {
+      key: "financial:" + ticker + ":" + action,
+      explanation: "Financial-promotion wording and a ticker-like code (" + ticker + ") appear with a call to action. A symbol or financial discussion alone is not enough to trigger this signal.",
+    };
+  }
+  return null;
 }
 
 function stableHash(value: string): string {
@@ -187,6 +224,28 @@ export function analyzeComments(input: CommentRecord[]): DetectionResult[] {
       groupId: "promo-" + stableHash(key),
       evidence: { code: "promotional-phrase-and-link", count, host: group.host },
       explanation: "Promotional wording (" + group.phrase + ") appears with an external link (" + group.host + "). This can still be legitimate.",
+    });
+  }
+
+  // Link-free campaign cues require an explicit action plus financial/ticker context
+  // or an invitation to move the conversation off-platform.
+  const campaignGroups = new Map<string, { indices: number[]; explanation: string }>();
+  normalized.forEach((item, index) => {
+    if (!uniqueRecord[index] || !item.text) return;
+    const campaign = detectCampaign(item.comment.text);
+    if (!campaign) return;
+    const group = campaignGroups.get(campaign.key) ?? { indices: [], explanation: campaign.explanation };
+    group.indices.push(index);
+    campaignGroups.set(campaign.key, group);
+  });
+  for (const [key, group] of campaignGroups) {
+    const count = group.indices.length;
+    appendGroupSignal(results, group.indices, {
+      kind: "campaign-solicitation",
+      strength: count >= 3 ? "strong" : "moderate",
+      groupId: "campaign-" + stableHash(key),
+      evidence: { code: "campaign-call-to-action", count },
+      explanation: group.explanation + " Seen in " + count + " comments in this analysis group.",
     });
   }
 

@@ -24,6 +24,20 @@ PROMO = re.compile(
     r"visit my channel|dm me|limited offer|earn money|airdrop)\b",
     re.I,
 )
+CONFUSABLES = str.maketrans({
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "і": "i",
+    "ј": "j", "ѕ": "s", "һ": "h", "у": "y", "к": "k", "м": "m", "т": "t",
+    "А": "A", "В": "B", "Е": "E", "К": "K", "М": "M", "Н": "H", "О": "O",
+    "Р": "P", "С": "C", "Т": "T", "Х": "X",
+})
+FINANCIAL_CONTEXT = re.compile(
+    r"\b(crypto|cryptocurrency|coin|token|ticker|trading|trade|invest|investment|"
+    r"profit|profits|wallet|presale|airdrop|stock|forex|market signal)\b", re.I
+)
+CAMPAIGN_ACTION = re.compile(
+    r"\b(buy|invest|join|contact|dm|message|text|send|claim|reach|ping|follow|check|visit)\b", re.I
+)
+TICKER_PATTERN = re.compile(r"\${1,2}[A-Z]{2,8}\d{1,8}[A-Z]?|\b[A-Z]{2,8}\d{1,8}[A-Z]?\b")
 ZERO_WIDTH = re.compile("[\u200B-\u200D\u2060\uFEFF]")
 
 
@@ -109,6 +123,33 @@ def append_group(results: list[Result], indices: list[int], signal: Signal) -> N
             max(current.group_size, len(indices)),
             current.skipped,
         )
+
+
+def detect_campaign(text: str) -> tuple[str, str] | None:
+    original = unicodedata.normalize("NFKC", text)
+    folded = normalize(text).translate(CONFUSABLES)
+    compact = re.sub(r"[^\w]", "", folded, flags=re.UNICODE)
+    action_match = CAMPAIGN_ACTION.search(folded)
+    if not action_match:
+        return None
+    action = action_match.group(0).casefold()
+    contact = "whatsapp" if "whatsapp" in compact else "telegram" if "telegram" in compact else ""
+    ticker_match = TICKER_PATTERN.search(original)
+    ticker = ticker_match.group(0).upper() if ticker_match else ""
+    financial = bool(FINANCIAL_CONTEXT.search(folded))
+    if contact:
+        return (
+            f"contact:{contact}:{action}",
+            f"An invitation to move the conversation to {contact} appears with a call to action. "
+            "Look-alike characters are normalized for this check; inspect the context before deciding.",
+        )
+    if financial and ticker:
+        return (
+            f"financial:{ticker}:{action}",
+            f"Financial-promotion wording and a ticker-like code ({ticker}) appear with a call to action. "
+            "A symbol or financial discussion alone is not enough to trigger this signal.",
+        )
+    return None
 
 
 def analyze(
@@ -223,6 +264,30 @@ def analyze(
                 f"promo-{stable_hash(host + '|' + phrase)}",
                 count,
                 host,
+            ),
+        )
+
+    campaign_groups: dict[str, list[int]] = defaultdict(list)
+    campaign_explanations: dict[str, str] = {}
+    for index, row in enumerate(rows):
+        if not row["unique_id"] or row["skipped"]:
+            continue
+        campaign = detect_campaign(str(row["text"]))
+        if campaign:
+            key, explanation = campaign
+            campaign_groups[key].append(index)
+            campaign_explanations[key] = explanation
+    for key, indices in campaign_groups.items():
+        count = len(indices)
+        append_group(
+            results,
+            indices,
+            Signal(
+                "campaign-solicitation",
+                campaign_explanations[key] + f" Seen in {count} comments in this analysis group.",
+                "strong" if count >= 3 else "moderate",
+                f"campaign-{stable_hash(key)}",
+                count,
             ),
         )
 

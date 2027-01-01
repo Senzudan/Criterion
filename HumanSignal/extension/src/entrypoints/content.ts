@@ -170,9 +170,9 @@ export default defineContentScript({
       button.setAttribute("aria-expanded", String(!hidden));
     }
 
-    function showComment(comment: CommentRecord, remember: boolean): void {
+    function showComment(comment: CommentRecord, persistOverride: boolean): void {
       comment.element.querySelector<HTMLElement>("#content-text")?.classList.remove("criterion-hidden");
-      if (remember) {
+      if (persistOverride) {
         remember(userShown, comment.id);
         manuallyHidden.delete(comment.id);
       }

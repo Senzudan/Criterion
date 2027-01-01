@@ -1,4 +1,4 @@
-export type SignalKind = "exact-repeat" | "near-repeat" | "promo-link" | "emoji-pattern" | "emoji-style";
+export type SignalKind = "exact-repeat" | "near-repeat" | "promo-link" | "emoji-pattern" | "emoji-style" | "campaign-solicitation";
 export type SignalStrength = "weak" | "moderate" | "strong";
 export type ViewMode = "clean" | "focus" | "label-only" | "inspect" | "off";
 export type Decision = "show" | "badge" | "collapse";

@@ -114,3 +114,34 @@ def test_exact_repeat_does_not_merge_different_link_hosts():
     text = "This is a sufficiently long repeated comment."
     results = analyze([("a", text, ["first.example"]), ("b", text, ["second.example"])])
     assert all(signal.code != "exact-repeat" for result in results for signal in result.signals)
+
+
+def test_detects_link_free_financial_ticker_pitch():
+    result = analyze([("a", "Buy SPX85K token now for huge crypto profits")])[0]
+    signal = next(signal for signal in result.signals if signal.code == "campaign-solicitation")
+    assert signal.strength == "moderate"
+
+
+def test_detects_obfuscated_whatsapp_invitation_without_url():
+    result = analyze([("a", "Join my WһatsApp group for trading signals")])[0]
+    assert any(signal.code == "campaign-solicitation" for signal in result.signals)
+
+
+def test_does_not_flag_ordinary_crypto_discussion_or_ticker_alone():
+    results = analyze([
+        ("a", "Crypto markets were volatile today and I enjoyed the discussion."),
+        ("b", "SPX85K"),
+    ])
+    assert all(signal.code != "campaign-solicitation" for row in results for signal in row.signals)
+
+
+def test_repeated_link_free_campaign_group_is_strong():
+    texts = [
+        "Buy SPX85K token now for huge crypto profits",
+        "Invest in SPX85K coin today for huge returns",
+        "Join the SPX85K token opportunity and buy now",
+    ]
+    results = analyze([(str(i), text) for i, text in enumerate(texts)])
+    signal = next(signal for signal in results[0].signals if signal.code == "campaign-solicitation")
+    assert signal.strength == "strong"
+
