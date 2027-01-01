@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Join two independent Criterion annotation-workbench exports and compute Cohen's kappa."""
+"""Compare two complete Criterion exports; reviewer independence is not verified here."""
 from __future__ import annotations
 
 import argparse
@@ -10,10 +10,12 @@ import json
 from pathlib import Path
 from typing import Any
 
+from build_dataset import contains_queue_safety_exclusion
+
 LABELS = ("Spam", "Benign", "Unsure")
 REQUIRED = {"row_index", "source_group", "language", "label", "reasons", "comment_text_base64"}
 ALLOWED_REASONS = {
-    "repeated_copy", "financial_solicitation", "off_platform_contact",
+    "repeated_copy", "self_promotion", "financial_solicitation", "off_platform_contact",
     "impersonation", "engagement_bait", "emoji_reaction",
     "meme_or_community_phrase", "ordinary_discussion", "useful_link",
     "legitimate_promotion", "language_uncertain", "other",
@@ -42,6 +44,8 @@ def load_export(path: Path) -> dict[tuple[str, str, str, str], dict[str, str]]:
             reason_codes = {value for value in row["reasons"].split(";") if value}
             if reason_codes - ALLOWED_REASONS:
                 raise ValueError(f"Unknown reason code in {path}.")
+            if not reason_codes:
+                raise ValueError("Reviewer labels must include at least one reason code.")
             try:
                 decoded = base64.b64decode(row["comment_text_base64"], validate=True)
                 decoded.decode("utf-8")
@@ -69,6 +73,8 @@ def load_expected_queue_keys(queue_path: Path) -> set[tuple[str, str, str, str]]
             language = row["language"].strip().lower()
             if not text.strip() or not group or not language:
                 raise ValueError("Canonical queue contains an empty item.")
+            if contains_queue_safety_exclusion(text):
+                raise ValueError("Canonical queue contains a safety-excluded item.")
             digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
             expected.add((str(row_index), group, language, digest))
     if not expected:
@@ -127,6 +133,8 @@ def merge_exports(
         "disagreements": len(merged) - agreements,
         "observed_agreement": agreements / len(merged),
         "cohen_kappa_three_labels": cohen_kappa(left_labels, right_labels),
+        "reviewer_independence_verified": False,
+        "reviewer_independence_note": "Distinct human identities are not verified by this tool.",
         "adjudication_required": len(merged) - agreements,
     }
     return merged, summary
