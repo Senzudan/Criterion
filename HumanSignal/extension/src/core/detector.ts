@@ -14,7 +14,7 @@ const CONFUSABLES: Readonly<Record<string, string>> = COMPACT_PATTERN_PACK.confu
 const CONFUSABLE_CHARS = new RegExp("[" + Object.keys(CONFUSABLES).join("") + "]", "gu");
 const FINANCIAL_CONTEXT = createWordMatcher(COMPACT_PATTERN_PACK.financialTerms);
 const CAMPAIGN_ACTION = createWordMatcher(COMPACT_PATTERN_PACK.actionTerms);
-const TICKER_PATTERN = /\2[A-Z]{2,8}\d{1,8}[A-Z]?|\b[A-Z]{2,8}\d{1,8}[A-Z]?\b/u;
+const TICKER_PATTERN = /[$]{1,2}[A-Z]{2,8}\d{1,8}[A-Z]?|\b[A-Z]{2,8}\d{1,8}[A-Z]?\b/u;
 
 export function normalizeForMatch(text: string): string {
   return text.normalize("NFKC")
