@@ -55,7 +55,7 @@ The final file preserves both initial labels and the third reviewer's decision. 
 
 `ai_annotations.json` contains provisional labels for the exact 120-row queue revision recorded by SHA-256:
 
-- 40 Spam, 63 Benign and 17 Unsure.
+- 38 Spam, 61 Benign and 21 Unsure.
 - Each record stores the queue item ID, source group, language, text hash, reason codes, a short rationale and a qualitative confidence band. It does not duplicate comment text.
 - A same-model adversarial false-positive check was used as a self-review. It is not an independent second reviewer.
 - Provenance records one model reviewer, zero independent reviewers and no human review. These labels are not ground truth.
@@ -68,7 +68,7 @@ Validate the annotations independently with:
 
 `validate_dataset.py` also checks that the annotation hashes and queue revision still match.
 
-See [AI_LABELING_GUIDE.md](AI_LABELING_GUIDE.md) for label definitions, reason codes, false-positive safeguards and use limits.
+See [AI_LABELING_GUIDE.md](AI_LABELING_GUIDE.md) for label definitions and safeguards, and [AI_REVIEW_PROTOCOL.md](AI_REVIEW_PROTOCOL.md) for the versioned annotation procedure.
 
 ## Build and validate
 
