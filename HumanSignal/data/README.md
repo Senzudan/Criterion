@@ -1,6 +1,6 @@
 # Criterion reviewed dataset pilot
 
-This folder contains two separate resources. Neither is loaded by the browser extension.
+This folder contains a historical audit reference, a label-free human-review queue, and a separate provisional AI annotation file. None is loaded by the browser extension.
 
 Read [DATA_CARD.md](DATA_CARD.md) first for scope, counts, provenance, limits and permitted use.
 
@@ -51,6 +51,25 @@ The merge reports observed agreement and three-label Cohen's kappa. Disagreement
 
 The final file preserves both initial labels and the third reviewer's decision. The third reviewer, not a majority-vote rule, supplies the final label for each disagreement.
 
+## 3. Provisional AI annotations
+
+`ai_annotations.json` contains provisional labels for the exact 120-row queue revision recorded by SHA-256:
+
+- 40 Spam, 63 Benign and 17 Unsure.
+- Each record stores the queue item ID, source group, language, text hash, reason codes, a short rationale and a qualitative confidence band. It does not duplicate comment text.
+- A same-model adversarial false-positive check was used as a self-review. It is not an independent second reviewer.
+- Provenance records one model reviewer, zero independent reviewers and no human review. These labels are not ground truth.
+
+Do not use these annotations to report classifier accuracy, precision, recall, F1, false-positive rate or inter-annotator agreement. They are for workflow development and qualitative policy review only. The label-free CSV remains separate, but the companion annotation file is visible in this repository; human reviewers should complete their own pass before looking at it. Upstream source labels are public, so the queue is not cryptographically blinded.
+
+Validate the annotations independently with:
+
+    python HumanSignal/data/validate_ai_annotations.py
+
+`validate_dataset.py` also checks that the annotation hashes and queue revision still match.
+
+See [AI_LABELING_GUIDE.md](AI_LABELING_GUIDE.md) for label definitions, reason codes, false-positive safeguards and use limits.
+
 ## Build and validate
 
 The builder downloads only the three pinned CSV files from the audited source repository. It uses no YouTube API and does not scrape live comments. Raw source CSVs are temporary unless a source directory is explicitly supplied.
@@ -77,5 +96,5 @@ Do not commit private reviewer exports, workbooks, raw source CSVs or any new us
 
 - The extension uses only its existing small pattern vocabulary; it does not load this folder.
 - This reference set is single-reviewer and historical. It cannot support claims about present-day multilingual or emoji-heavy YouTube spam.
-- The 120-row queue is not labelled yet. Do not claim new Criterion double-reviewed labels until two completed exports and adjudication are available.
+- The queue CSV itself remains label-free; the companion AI file contains provisional single-model labels only. Do not claim Criterion double-reviewed or human-adjudicated labels until real human exports are received and adjudicated.
 - Three historical source records are retained for audit counts but their text is withheld by a safety filter and excluded from text-based scoring.
