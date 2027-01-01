@@ -1,63 +1,58 @@
 # Research notes and dataset review
 
-**Review date:** 2027-01-01  
-**Purpose:** choose evidence sources without mistaking dataset size, automated labels or public downloads for permission.
+Review date: 2027-01-01
 
-## What the datasets offer
+## Dataset candidates
 
-| Source | Size / recency | Labels and signals | Criterion use |
+| Source | Size / date | Labels | Criterion use |
 |---|---|---|---|
-| UCI YouTube Spam Collection | 1,956 comments, five videos; collected in 2015, donated 2017 | Spam/ham labels | Historical smoke test only; too small and old for a current benchmark |
-| YouTube Comments Dataset 45K | 45,005 rows; 5,918 videos; 66 channels; 55 detected languages; dates through 2025 | Card describes spam labels from regex/score rules and automated sentiment/toxicity labels; includes author, ID and channel/video fields | Audit candidate, not ground truth. Quarantine pending provenance, API terms, privacy and label review |
-| YouTube Comment Exposure | v1: 1,345,353 comments from 633 videos; v2: 7,152,754 rows across 6,240 videos, English/Japanese/Chinese, collected 2026 | Timing, likes, ranks and limited hashed author fields; no spam labels | Modern context study only if terms permit; not a spam classifier corpus |
-| UCI Hinglish cookery comments | 9,800 comments from two Indian cooking channels; donated 2019 | Seven manually assigned topic categories, not spam/benign labels | Language/register false-positive tests; never remap topic labels to spam |
-| SPAMID-PAIR | 72,874 Indonesian Instagram post/comment pairs, 2022 | Two reviewers labelled spam; Unicode and emoji fields | Cross-platform emoji research, not a YouTube corpus |
+| [UCI YouTube Spam Collection](https://archive.ics.uci.edu/dataset/380) | 1,956 comments, five videos; 2015 corpus, donated 2017 | Spam/ham | Historical smoke test only |
+| [YTCommentVerse paper](https://arxiv.org/html/2509.11057) and [Zenodo data record](https://zenodo.org/records/15678816) | 32.2M comments, 178,027 videos, 15 categories, 50+ languages; 2025 paper | No spam labels | Multilingual context only if permitted. Paper says custom web scraping. arXiv paper indicates CC BY-NC-SA 4.0 while Zenodo record metadata says CC BY 4.0; reconcile licence scope and collection basis before reuse |
+| [DravidianCodeMix](https://arxiv.org/abs/2106.09460) | More than 60K Tamil-English, Kannada-English and Malayalam-English YouTube comments | Sentiment/offensive-language labels | Code-mixed false-positive challenge after data-rights review |
+| [TamHateX v4](https://data.mendeley.com/datasets/rr8s9v3kg9/4) | 5,313 Tamil comments collected Sep 2025–Mar 2026 | Hate/non-hate; licence not clearly surfaced in this review | Language challenge only after rights review; non-hate is not non-spam |
+| [Indonesian Emoji Emotion Comments](https://github.com/Dime07/indonesian-emoji-emotion-comments) | 13,074 YouTube/TikTok comments, all containing emoji; collected 2026 | Seven emotions; label/annotation data CC BY-NC 4.0 | Emoji-rich challenge only after platform rights review; not spam labels |
+| [YouTube Comment Exposure](https://huggingface.co/datasets/brianhliou/youtube-comment-exposure) | 1.345M v1 and 7.15M v2 rows, 2026 | Timing/rank/likes, no spam labels | Context research only; searchable text and pseudonymous identifiers have privacy implications |
+| [UCI Hinglish cookery comments](https://archive.ics.uci.edu/dataset/535) | 9,800 comments, two Indian cooking channels | Seven topic labels | Language/register challenge only |
+| [SPAMID-PAIR](https://data.mendeley.com/datasets/fj5pbdf95t/1) | 72,874 Indonesian Instagram pairs | Two human spam annotators, emoji fields | Cross-platform only |
+| [RemoveSpam 2026 report](https://removespam.app/research/youtube-comment-spam-2026) | 1.59M comments from 30 selected client channels, Oct 2025–Nov 2026 | Vendor detector decisions, no public comment-level data; report CC BY-NC 4.0 | Threat-intel hypotheses only, not independent labels |
 
-A recent YouTube corpus with usable human spam labels was not established by this review. The 45K source is a candidate for audit; automated labels and API-derived fields make it unsuitable as a ready-made gold benchmark.
+No recent YouTube corpus with independent human spam labels and an intentionally emoji-rich benign split has been verified. Do not merge emotion, hate, sentiment, topical or vendor-generated labels into a spam target.
 
-## Emoji and modern writing
+## Modern campaign hypotheses
 
-Emoji can convey tone, humour, group identity, turn-taking, sarcasm, emphasis and short-form reactions. Criterion therefore applies two levels:
-1. Any detected emoji gets a weak “emoji present” cue. It is visible but never causes hiding.
-2. The same 3+ emoji sequence across at least three comments gets a separate moderate group pattern. It is not strong by itself.
+The RemoveSpam report covers its own protected client channels, mostly crypto/finance/tech, so it is not representative of all YouTube. It says its own detector classified the spam and that none of a random sample of 200 recent spam comments contained a link; ticker mentions and obfuscated contact wording were observed. This supports testing link-free campaign rules, not adopting vendor labels as truth.
 
-Character n-grams retain emoji and punctuation for the offline baseline. A reviewer must distinguish spam from community memes, chants, celebrations and ordinary reactions.
+Criterion's heuristic requires either financial wording + ticker-like code + call to action, or off-platform contact invitation + call to action. Crypto terms, tickers, contact-app mentions and emoji alone never trigger it.
 
-## Recommended classifier baseline
+## Classifier baseline
 
-- Character TF-IDF n-grams from 1–4 characters.
+- Character TF-IDF n-grams 1–4.
+- Explicit emoji count/share/emoji-only features.
+- Inspectable features for ticker shape, financial terms, calls to action, off-platform contact and Unicode confusables.
 - Logistic Regression with class balancing.
-- Explicit emoji count/share/emoji-only, links, punctuation, uppercase share, repeated-character run and text-length features.
-- Keep deterministic repetition/group rules separate and inspectable.
-- GroupKFold by video/source; never random-split comments from one video across train and test.
-- Treat classifier outputs as decision scores, not calibrated probabilities.
-- No human-vs-AI classifier and no authorship score.
+- GroupKFold by video/source, not random comment splits.
+- Report precision, benign false-positive rate and recall, including emoji-bearing and emoji-dense slices.
+- Scores are decision-function values, not calibrated probabilities.
+- No human-vs-AI authorship classifier; keep heuristics separate from model output.
 
-The offline research script requires a local CSV and a --rights-cleared acknowledgement. That flag is an operator reminder, not legal permission.
+## Platform and data-use boundary
 
-## YouTube API and browser-policy boundary
+The uploaded collector uses YouTube Data API v3 and derives emoji/repetition metrics. Current YouTube API Services Developer Policies restrict API-client handling and use of API Data, including covered storage/deletion requirements and creation of derived data/metrics. Keep that collector paused until the exact use is reviewed and permitted.
 
-The uploaded collector uses YouTube Data API v3 and derives emoji counts, duplicate counts and review-priority features. Current YouTube API Services Developer Policies restrict API-client storage of covered API Data (including a 30-calendar-day refresh/delete requirement) and prohibit API clients from creating new/derived data or metrics from API Data. They also restrict scraping YouTube applications and API-client changes to the YouTube interface without prior written approval.
+Those clauses govern API Clients and API Data. Criterion's extension does not call the YouTube Data API, but reading/modifying a YouTube page still needs separate review under YouTube Terms and browser-store requirements. Chrome Web Store policy changes were published July 1 2026 and took effect August 1 2026. Keep user-data handling necessary for the disclosed purpose with appropriate disclosure and consent.
 
-Those clauses govern API clients and API Data. Criterion's extension does not call the YouTube Data API. That does not settle whether a page-modifying extension is permitted under YouTube's separate Terms, Chrome Web Store rules or other requirements. Keep the uploaded API collector paused pending written policy review; separately review the extension before public distribution.
+The commentThreads.list endpoint is a paginated retrieval interface, not a spam-labelled corpus. Do not rely on the deprecated likelySpam moderationStatus as a label source.
 
-## Annotation and evaluation
+## Software comparison and licence boundary
 
-- Labels: Spam, Benign, Unsure.
-- Two independent annotators label in context; a third resolves disagreements.
-- Never label authors or infer identity.
-- Include benign emoji-heavy messages, multilingual comments, copied quotations, short comments, relevant links, memes and legitimate promotions.
-- Split by video/source to prevent near-duplicate leakage.
-- Report precision among collapsed comments, benign false-positive rate, recall, annotator agreement, confidence intervals, and language/topic/emoji-density slices.
-- Keep raw comments, usernames, IDs and channel identifiers out of Git unless rights and retention are explicit.
+- [YT-Spammer-Purge](https://github.com/ThioJoe/YT-Spammer-Purge) is GPL-3.0; do not copy its implementation into Criterion's MIT codebase.
+- [YT-Spam-Lists](https://github.com/ThioJoe/YT-Spam-Lists) was described as MIT in secondary indexes, but upstream was not retrievable during this review. Re-check the current LICENSE and list provenance before bundling.
+- [CommentBlock](https://github.com/xenova/commentblock), [YouTube Spam Remover](https://addons.mozilla.org/en-US/firefox/addon/youtube-spam-remover), and [SpamBlocker for YouTube](https://chromewebstore.google.com/detail/dcafikajbklbbchdagbjlnffpaaohblk) are comparison targets only. No code was copied.
 
 ## References
 
-1. YouTube API Services Developer Policies: https://developers.google.com/youtube/terms/developer-policies
-2. UCI YouTube Spam Collection: https://archive.ics.uci.edu/dataset/380/youtube+spam+collection
-3. UCI Hinglish cookery comments: https://archive.ics.uci.edu/dataset/535/youtube+cookery+channels+viewers+comments+in+hinglish
-4. SPAMID-PAIR: https://data.mendeley.com/datasets/fj5pbdf95t/1
-5. YouTube Comments Dataset 45K: https://huggingface.co/datasets/atakshat11/YouTube-Comments-Dataset-45k-rows
-6. YouTube Comment Exposure: https://huggingface.co/datasets/brianhliou/youtube-comment-exposure
-
-Dataset pages are source descriptions, not an independent audit of provenance, privacy or label correctness.
+- YouTube API policies: https://developers.google.com/youtube/terms/developer-policies
+- YouTube commentThreads.list: https://developers.google.com/youtube/data/reference/rest/v3/commentThreads/list
+- Chrome Web Store policy updates: https://developer.chrome.com/blog/cws-policy-updates-2026
+- YTCommentVerse paper: https://arxiv.org/html/2509.11057
+- YTCommentVerse deposit: https://zenodo.org/records/15678816

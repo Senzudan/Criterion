@@ -95,6 +95,10 @@ jobs:
           node-version: 24
       - name: Check JavaScript syntax
         run: node --check site/app.js
+      - name: Test local annotation logic
+        run: node --test site/research-lab/logic.test.mjs
+      - name: Check annotation application syntax
+        run: node --check site/research-lab/app.js
       - name: Validate portal assets and tabs
         shell: bash
         run: |
@@ -103,6 +107,10 @@ jobs:
           test -s site/styles.css
           test -s site/app.js
           test -s site/assets/criterion-mark.svg
+          test -s site/research-lab/index.html
+          test -s site/research-lab/style.css
+          test -s site/research-lab/app.js
+          test -s site/research-lab/logic.mjs
           grep -q 'data-route="projects"' site/index.html
           grep -q 'data-route="wiki"' site/index.html
           grep -q 'id:"criterion-extension"' site/app.js

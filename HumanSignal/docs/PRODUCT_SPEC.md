@@ -12,7 +12,7 @@ A person reading public YouTube comments wants repetitive clutter to take less a
 
 - Local analysis of rendered top-level YouTube comments only; replies are excluded.
 - Read text nodes and image alt text; read anchor destinations locally, never fetch them.
-- Detect exact repetition, conservative 3-word-shingle similarity, emoji-present cues, repeated emoji sequences, and promotional phrase plus external-link patterns.
+- Detect exact repetition, conservative 3-word-shingle similarity, emoji-present cues, repeated emoji sequences, promotional phrase plus external-link patterns, and narrow link-free financial/contact campaign patterns.
 - Every comment containing a detected emoji receives a weak “emoji present” cue. A repeated identical 3+ emoji sequence across at least three comments receives a separate moderate group signal.
 - Explain every signal, keep a first-rendered example visible, and provide per-comment show/hide, “This was wrong”, and restore-all.
 - Process 250 comments per user-selected batch; text over 2,000 characters is skipped and left visible.
@@ -33,9 +33,10 @@ Weak cues, including emoji presence, never trigger automatic collapsing in any m
 
 - Exact normalized same text: 2 copies = weak; 3–4 = moderate; 5+ = strong. Text must have at least 30 characters or six word-like segments.
 - Near-duplicate group of 2 = weak; 3+ = moderate; never strong by itself.
+- Campaign solicitation = moderate only when financial context + ticker-like code + call to action appear together, or an off-platform contact invitation + call to action appear together. A repeated ticker/contact key across 3+ comments is strong.
 - Emoji present = weak review cue only. Same emoji sequence in 3+ comments = moderate, never strong by itself.
 - Promotional phrase plus external host once = moderate; same phrase and host in 3+ comments = strong.
-- Link alone, emoji alone, short common phrases and viewpoint are not spam signals.
+- Link alone, ticker alone, crypto discussion alone, contact-app mention alone, emoji alone, short common phrases and viewpoint are not spam signals.
 - Exact-repeat grouping includes external link hosts so identical text with different destinations is not merged.
 
 Strength labels are policy tiers, not probabilities. Never emit bot, human, AI-authorship, identity or intent judgements.
