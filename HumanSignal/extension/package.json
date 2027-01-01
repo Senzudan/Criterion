@@ -19,7 +19,7 @@
     "@types/chrome": "^0.0.310",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.7.3",
+    "typescript": "^7.1.2",
     "vitest": "^2.1.8",
     "wxt": "^0.19.29"
   }
