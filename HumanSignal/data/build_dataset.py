@@ -41,6 +41,7 @@ QUEUE_WITHHOLD_PATTERNS = (
     re.compile(r"\b(?:adult[- ]only|adult content|sexual(?:ly)? explicit|sex|nude|porn|explicit)\b", re.IGNORECASE),
     re.compile(r"\b(?:taz{1,2}(?:e|er|ed|ing)?|electrocut\w*)\b", re.IGNORECASE),
     re.compile(r"\b(?:shock|stun)\b.{0,30}\bmyself\b|\bmyself\b.{0,30}\b(?:shock|stun)\b", re.IGNORECASE),
+    re.compile(r"\b(?:win|winning|chance)\b.{0,120}\b(?:sell|market|resale)\b|\b(?:sell|market|resale)\b.{0,120}\b(?:win|winning|chance)\b", re.IGNORECASE),
 )
 
 
