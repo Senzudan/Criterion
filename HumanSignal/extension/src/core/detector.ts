@@ -1,11 +1,11 @@
 import type { CommentRecord, DetectionResult, DetectionSignal, SignalStrength } from "./types";
 
-// Limits apply to each analysis batch. The adapter exposes the batch position to the reader.
 export const MAX_COMMENTS = 250;
 export const MAX_COMMENT_LENGTH = 2_000;
 export const MIN_REPEAT_CHARACTERS = 30;
 export const MIN_REPEAT_WORDS = 6;
 export const NEAR_DUPLICATE_THRESHOLD = 0.85;
+
 const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/gu;
 const EMOJI_GRAPHEME = /[\p{Extended_Pictographic}\p{Regional_Indicator}\u20E3]/u;
 const PROMOTIONAL_LANGUAGE = /\b(giveaway|free gift|investment opportunity|telegram|whatsapp|claim now|visit my channel|dm me|limited offer|earn money|airdrop)\b/i;
@@ -19,7 +19,7 @@ export function normalizeForMatch(text: string): string {
     .trim();
 }
 
-function wordTokens(text: string): string[] {
+export function wordTokens(text: string): string[] {
   if (typeof Intl.Segmenter === "function") {
     const segmenter = new Intl.Segmenter("und", { granularity: "word" });
     return Array.from(segmenter.segment(text))
@@ -27,6 +27,11 @@ function wordTokens(text: string): string[] {
       .map((part) => part.segment.toLowerCase());
   }
   return text.match(/[\p{L}\p{N}]+/gu)?.map((part) => part.toLowerCase()) ?? [];
+}
+
+export function isRepeatableText(text: string): boolean {
+  if (text.length < MIN_REPEAT_CHARACTERS) return wordTokens(text).length >= MIN_REPEAT_WORDS;
+  return true;
 }
 
 function graphemes(text: string): string[] {
@@ -46,10 +51,6 @@ function emojiShare(text: string, emojiCount: number): number {
   return emojiCount / Math.max(1, nonWhitespace);
 }
 
-function hasRepeatableLength(text: string, tokens: string[]): boolean {
-  return text.length >= MIN_REPEAT_CHARACTERS || tokens.length >= MIN_REPEAT_WORDS;
-}
-
 function shingles(tokens: string[]): Set<string> {
   const values = new Set<string>();
   for (let index = 0; index <= tokens.length - 3; index++) {
@@ -66,44 +67,30 @@ function jaccard(left: Set<string>, right: Set<string>): number {
 }
 
 function stableHash(value: string): string {
-  // FNV-1a is used only for an opaque, page-local group identifier.
   let hash = 0x811c9dc5;
   for (let index = 0; index < value.length; index++) {
     hash ^= value.charCodeAt(index);
     hash = Math.imul(hash, 0x01000193);
   }
-  return (hash >>> 0).toString(16);
+  return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
-function repeatStrength(count: number): SignalStrength {
+function exactStrength(count: number): SignalStrength {
   if (count >= 5) return "strong";
   if (count >= 3) return "moderate";
   return "weak";
 }
 
-function attachGroupSignal(
+function appendGroupSignal(
   results: DetectionResult[],
   indices: number[],
-  kind: DetectionSignal["kind"],
-  strength: SignalStrength,
-  groupId: string,
-  explanation: string,
-  evidenceCode: string,
-  host?: string,
+  signal: DetectionSignal,
 ): void {
-  const count = indices.length;
   indices.forEach((index, position) => {
     const result = results[index];
     if (!result) return;
-    result.firstInGroup = result.signals.length === 0 && position === 0 ? true : result.firstInGroup || position === 0;
-    result.groupSize = Math.max(result.groupSize, count);
-    const signal: DetectionSignal = {
-      kind,
-      strength,
-      groupId,
-      evidence: { code: evidenceCode, count, ...(host ? { host } : {}) },
-      explanation,
-    };
+    result.firstInGroup = result.firstInGroup || position === 0;
+    result.groupSize = Math.max(result.groupSize, indices.length);
     result.signals.push(signal);
   });
 }
@@ -111,15 +98,21 @@ function attachGroupSignal(
 /** Deterministic, bounded content-pattern detection. It does not infer authorship or intent. */
 export function analyzeComments(input: CommentRecord[]): DetectionResult[] {
   const comments = input.slice(0, MAX_COMMENTS);
+  const idCounts = new Map<string, number>();
+  for (const comment of comments) {
+    idCounts.set(comment.id, (idCounts.get(comment.id) ?? 0) + 1);
+  }
+  const uniqueRecord = comments.map((comment) => idCounts.get(comment.id) === 1);
   const normalized = comments.map((comment) => ({
     comment,
     text: comment.text.length <= MAX_COMMENT_LENGTH ? normalizeForMatch(comment.text) : "",
   }));
-  const tokenLists = normalized.map((item) => item.text ? wordTokens(item.text) : []);
-  const repeatEligible = normalized.map((item, index) =>
-    Boolean(item.text) && hasRepeatableLength(item.text, tokenLists[index] ?? []),
+  const tokens = normalized.map((item) => item.text ? wordTokens(item.text) : []);
+  const repeatable = normalized.map((item, index) =>
+    uniqueRecord[index] && item.text.length > 0 && isRepeatableText(item.text),
   );
-  const results: DetectionResult[] = comments.map((comment, index) => ({
+
+  const results: DetectionResult[] = comments.map((comment) => ({
     commentId: comment.id,
     signals: [],
     firstInGroup: false,
@@ -127,85 +120,80 @@ export function analyzeComments(input: CommentRecord[]): DetectionResult[] {
     ...(comment.text.length > MAX_COMMENT_LENGTH ? { skipped: "too-long" as const } : {}),
   }));
 
-  // Exact repeat groups. Short common phrases are deliberately excluded.
   const exactGroups = new Map<string, number[]>();
   normalized.forEach((item, index) => {
-    if (!repeatEligible[index] || !item.text) return;
+    if (!repeatable[index] || !item.text) return;
     const group = exactGroups.get(item.text) ?? [];
     group.push(index);
     exactGroups.set(item.text, group);
   });
   for (const [fingerprint, indices] of exactGroups) {
     if (indices.length < 2) continue;
-    const id = `exact-${stableHash(fingerprint)}`;
-    const strength = repeatStrength(indices.length);
-    attachGroupSignal(
-      results, indices, "exact-repeat", strength, id,
-      `The same normalized wording appears in ${indices.length} currently loaded comments. The first rendered copy is kept as the example.`,
-      "exact-text-count",
-    );
+    const count = indices.length;
+    appendGroupSignal(results, indices, {
+      kind: "exact-repeat",
+      strength: exactStrength(count),
+      groupId: "exact-" + stableHash(fingerprint),
+      evidence: { code: "exact-text-count", count },
+      explanation: "The same normalized wording appears in " + count + " currently loaded comments. The first rendered copy stays visible.",
+    });
   }
 
-  // Repeated emoji signatures. Emoji presence alone is a weak review cue, never a collapse rule.
   const emojiGroups = new Map<string, number[]>();
   normalized.forEach((item, index) => {
-    if (!item.text) return;
+    if (!uniqueRecord[index] || !item.text) return;
     const emojis = emojiParts(item.text);
-    if (emojis.length >= 3) {
+    if (emojis.length === 0) return;
+
+    results[index]?.signals.push({
+      kind: "emoji-style",
+      strength: "weak",
+      evidence: { code: "emoji-present", count: emojis.length },
+      explanation: emojis.length + " emoji grapheme(s) are present. This is a style cue only, not evidence of spam or AI authorship.",
+    });
+
+    if (emojis.length >= 3 && emojiShare(item.text, emojis.length) >= 0.20) {
       const signature = emojis.join("");
       const group = emojiGroups.get(signature) ?? [];
       group.push(index);
       emojiGroups.set(signature, group);
     }
-    if (emojis.length >= 3 && emojiShare(item.text, emojis.length) >= 0.25) {
-      const result = results[index];
-      result?.signals.push({
-        kind: "emoji-style",
-        strength: "weak",
-        evidence: { code: "emoji-dense", count: emojis.length },
-        explanation: `This comment is emoji-rich (${emojis.length} emoji grapheme(s)). This is a review cue only, not evidence that the author is automated.`,
-      });
-    }
   });
   for (const [signature, indices] of emojiGroups) {
-    const uniqueIds = new Set(indices.map((index) => comments[index]?.id).filter(Boolean));
-    if (uniqueIds.size < 3) continue;
-    const distinct = indices.filter((index, position) =>
-      indices.findIndex((other) => comments[other]?.id === comments[index]?.id) === position,
-    );
-    attachGroupSignal(
-      results, distinct, "emoji-pattern", "moderate",
-      `emoji-${stableHash(signature)}`,
-      `The same sequence of 3 or more emoji appears in ${uniqueIds.size} comments. Repetition is evidence to review; emoji use alone is not.`,
-      "repeated-emoji-sequence",
-    );
+    const count = new Set(indices.map((index) => comments[index]?.id)).size;
+    if (count < 3) continue;
+    appendGroupSignal(results, indices, {
+      kind: "emoji-pattern",
+      strength: "moderate",
+      groupId: "emoji-" + stableHash(signature),
+      evidence: { code: "repeated-emoji-sequence", count },
+      explanation: "The same sequence of 3 or more emoji appears in " + count + " comments. Repetition is a review signal; emoji use alone is not.",
+    });
   }
 
-  // Promotional copy combined with an external link. A link by itself is not evidence.
   const promoGroups = new Map<string, { indices: number[]; host: string; phrase: string }>();
   normalized.forEach((item, index) => {
-    if (!item.text || !PROMOTIONAL_LANGUAGE.test(item.text)) return;
-    const host = comments[index]?.linkHosts?.find((value) => value.length > 0);
-    if (!host) return;
-    const phrase = item.text.match(PROMOTIONAL_LANGUAGE)?.[0]?.toLowerCase() ?? "promotion";
-    const key = `${host.toLowerCase()}\u0000${phrase}`;
+    if (!uniqueRecord[index]) return;
+    const match = PROMOTIONAL_LANGUAGE.exec(item.text);
+    const host = comments[index]?.linkHosts.find((value) => value.length > 0);
+    if (!match || !host) return;
+    const phrase = match[0].toLowerCase();
+    const key = host.toLowerCase() + "\u0000" + phrase;
     const group = promoGroups.get(key) ?? { indices: [], host, phrase };
     group.indices.push(index);
     promoGroups.set(key, group);
   });
   for (const [key, group] of promoGroups) {
-    const strength: SignalStrength = group.indices.length >= 3 ? "strong" : "moderate";
-    attachGroupSignal(
-      results, group.indices, "promo-link", strength,
-      `promo-${stableHash(key)}`,
-      `Promotional wording (“${group.phrase}”) appears with an external link (${group.host}). This can still be legitimate; inspect the destination before deciding.`,
-      "promotional-phrase-and-link",
-      group.host,
-    );
+    const count = group.indices.length;
+    appendGroupSignal(results, group.indices, {
+      kind: "promo-link",
+      strength: count >= 3 ? "strong" : "moderate",
+      groupId: "promo-" + stableHash(key),
+      evidence: { code: "promotional-phrase-and-link", count, host: group.host },
+      explanation: "Promotional wording (" + group.phrase + ") appears with an external link (" + group.host + "). This can still be legitimate.",
+    });
   }
 
-  // Near-duplicate groups use 3-word shingles and a conservative overlap threshold.
-  // Identical text was already handled above.
   const parents = comments.map((_, index) => index);
   const find = (value: number): number => {
     let root = value;
@@ -222,13 +210,11 @@ export function analyzeComments(input: CommentRecord[]): DetectionResult[] {
     const b = find(right);
     if (a !== b) parents[b] = a;
   };
-  const shingleSets = tokenLists.map((tokens, index) =>
-    repeatEligible[index] ? shingles(tokens) : new Set<string>(),
-  );
+  const shingleSets = tokens.map((values, index) => repeatable[index] ? shingles(values) : new Set<string>());
   for (let left = 0; left < comments.length; left++) {
-    if (!repeatEligible[left] || !shingleSets[left]?.size) continue;
+    if (!shingleSets[left]?.size) continue;
     for (let right = left + 1; right < comments.length; right++) {
-      if (!repeatEligible[right] || normalized[left]?.text === normalized[right]?.text) continue;
+      if (!shingleSets[right]?.size || normalized[left]?.text === normalized[right]?.text) continue;
       if (jaccard(shingleSets[left] ?? new Set(), shingleSets[right] ?? new Set()) >= NEAR_DUPLICATE_THRESHOLD) {
         union(left, right);
       }
@@ -236,33 +222,23 @@ export function analyzeComments(input: CommentRecord[]): DetectionResult[] {
   }
   const nearGroups = new Map<number, number[]>();
   for (let index = 0; index < comments.length; index++) {
-    if (!repeatEligible[index] || !shingleSets[index]?.size) continue;
+    if (!shingleSets[index]?.size) continue;
     const root = find(index);
     const group = nearGroups.get(root) ?? [];
     group.push(index);
     nearGroups.set(root, group);
   }
   for (const indices of nearGroups.values()) {
-    const uniqueIds = new Set(indices.map((index) => comments[index]?.id));
-    if (uniqueIds.size < 2) continue;
-    const strength: SignalStrength = uniqueIds.size >= 3 ? "moderate" : "weak";
-    attachGroupSignal(
-      results, indices, "near-repeat", strength,
-      `near-${stableHash(indices.map((index) => normalized[index]?.text ?? "").sort().join("\u0000"))}`,
-      `This wording has high 3-word-shingle overlap with ${uniqueIds.size} comments. Similarity is lexical and can match ordinary phrases.`,
-      "three-word-shingle-overlap",
-    );
+    if (indices.length < 2) continue;
+    const texts = indices.map((index) => normalized[index]?.text ?? "").sort().join("\u0000");
+    appendGroupSignal(results, indices, {
+      kind: "near-repeat",
+      strength: indices.length >= 3 ? "moderate" : "weak",
+      groupId: "near-" + stableHash(texts),
+      evidence: { code: "three-word-shingle-overlap", count: indices.length },
+      explanation: "High 3-word-shingle overlap with " + indices.length + " comments. Lexical similarity can also occur in normal conversation.",
+    });
   }
 
-  // Duplicate IDs indicate adapter reuse; they must not manufacture repeated evidence.
-  const seenIds = new Set<string>();
-  for (const result of results) {
-    if (seenIds.has(result.commentId)) {
-      result.signals = [];
-      result.groupSize = 1;
-      result.firstInGroup = false;
-    }
-    seenIds.add(result.commentId);
-  }
   return results;
 }
