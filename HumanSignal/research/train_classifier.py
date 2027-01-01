@@ -9,6 +9,8 @@ This script never downloads comments, writes raw text, or exports a model.
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
 import csv
 import re
 import sys
@@ -55,13 +57,14 @@ def read_rows(path: Path) -> list[dict[str, str]]:
         def column(*names: str) -> str | None:
             return next((columns[name] for name in names if name in columns), None)
 
-        id_col = column("id", "commentid")
-        video_col = column("videoid", "video", "groupid", "sourceid")
+        id_col = column("id", "commentid", "rowindex")
+        video_col = column("videoid", "video", "videoname", "sourcegroup", "groupid", "sourceid")
         text_col = column("text", "commenttext", "content")
+        text_b64_col = column("textbase64", "commenttextbase64")
         label_col = column("label", "finallabel", "class", "tag")
         missing = [
             name for name, value in (
-                ("id", id_col), ("video_id", video_col), ("text", text_col), ("label", label_col)
+                ("id", id_col), ("video_id", video_col), ("text or text_base64", text_col or text_b64_col), ("label", label_col)
             ) if value is None
         ]
         if missing:
@@ -69,7 +72,14 @@ def read_rows(path: Path) -> list[dict[str, str]]:
 
         rows: list[dict[str, str]] = []
         for row in reader:
-            text = (row.get(text_col) or "").strip()
+            if text_b64_col:
+                encoded = (row.get(text_b64_col) or "").strip()
+                try:
+                    text = base64.b64decode(encoded, validate=True).decode("utf-8")
+                except (binascii.Error, UnicodeDecodeError, ValueError):
+                    continue
+            else:
+                text = (row.get(text_col) or "").strip()
             video = (row.get(video_col) or "").strip()
             label = _parse_label(row.get(label_col) or "")
             if not text or not video or label is None:
@@ -83,12 +93,39 @@ def read_rows(path: Path) -> list[dict[str, str]]:
         return rows
 
 
+def _pattern_text(text: str) -> str:
+    mapping = {
+        "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x",
+        "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "у": "y", "к": "k",
+        "м": "m", "т": "t",
+    }
+    value = unicodedata.normalize("NFKC", text).casefold()
+    value = "".join(mapping.get(char, char) for char in value)
+    return re.sub(r"[^\w]", "", value, flags=re.UNICODE)
+
+
+FINANCE_RE = re.compile(
+    r"\b(crypto|cryptocurrency|coin|token|ticker|trading|trade|invest|investment|"
+    r"profit|profits|wallet|presale|airdrop|stock|forex|market signal)\b", re.I
+)
+ACTION_RE = re.compile(
+    r"\b(buy|invest|join|contact|dm|message|text|send|claim|reach|ping|follow|check|visit)\b", re.I
+)
+TICKER_RE = re.compile(r"\${1,2}[A-Z]{2,8}\d{1,8}[A-Z]?|\b[A-Z]{2,8}\d{1,8}[A-Z]?\b")
+
+
 def metadata_features(texts: Iterable[str]) -> list[dict[str, float]]:
     rows = []
     for value in np.asarray(list(texts), dtype=object).reshape(-1):
         text = str(value)
         emoji = EMOJI.findall(text)
         compact = "".join(text.split())
+        folded = _pattern_text(text)
+        contact_method = float("whatsapp" in folded or "telegram" in folded)
+        action_invite = float(bool(ACTION_RE.search(text)))
+        financial_context = float(bool(FINANCE_RE.search(text)))
+        ticker_like = float(bool(TICKER_RE.search(unicodedata.normalize("NFKC", text))))
+        confusable_chars = sum(1 for char in text if char in "аеорсхіјѕһукмтАВЕКМНОРСТХ")
         letters = [char for char in text if char.isalpha()]
         uppercase = sum(char.isupper() for char in letters)
         repeated_run = max(
@@ -106,6 +143,13 @@ def metadata_features(texts: Iterable[str]) -> list[dict[str, float]]:
             "repeated_character_run": float(repeated_run),
             "character_count": float(len(text)),
             "word_like_count": float(len(re.findall(r"[\w]+", text, flags=re.UNICODE))),
+            "off_platform_contact": contact_method,
+            "call_to_action": action_invite,
+            "financial_context": financial_context,
+            "ticker_like": ticker_like,
+            "confusable_character_count": float(confusable_chars),
+            "contact_campaign_cue": float(bool(contact_method and action_invite)),
+            "financial_campaign_cue": float(bool(financial_context and ticker_like and action_invite)),
         })
     return rows
 
@@ -116,6 +160,23 @@ def metric_counts(truth: np.ndarray, predicted: np.ndarray) -> tuple[int, int, i
     fn = int(np.sum((truth == 1) & (predicted == 0)))
     tn = int(np.sum((truth == 0) & (predicted == 0)))
     return tp, fp, fn, tn
+
+
+def print_slice_report(name: str, mask: np.ndarray, truth: np.ndarray, predicted: np.ndarray) -> None:
+    count = int(np.sum(mask))
+    if count == 0:
+        print(f"{name}: no examples")
+        return
+    tp, fp, fn, tn = metric_counts(truth[mask], predicted[mask])
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    false_positive_rate = fp / (fp + tn) if fp + tn else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    benign = int(np.sum(truth[mask] == 0))
+    spam = int(np.sum(truth[mask] == 1))
+    print(
+        f"{name}: n={count} (benign={benign}, spam={spam}) | "
+        f"precision={precision:.1%} | benign FPR={false_positive_rate:.1%} | recall={recall:.1%}"
+    )
 
 
 def main() -> int:
@@ -195,6 +256,12 @@ def main() -> int:
     print(f"Precision: {precision:.1%}")
     print(f"Benign false-positive rate: {false_positive_rate:.1%}")
     print(f"Spam recall: {recall:.1%}")
+    all_features = metadata_features(texts)
+    emoji_count = np.asarray([row["emoji_count"] for row in all_features], dtype=float)
+    emoji_share = np.asarray([row["emoji_share"] for row in all_features], dtype=float)
+    print("Emoji-bearing evaluation slices (emoji presence is a feature, not a spam label):")
+    print_slice_report("  Emoji-bearing", emoji_count > 0, truth, predicted)
+    print_slice_report("  Emoji-dense (3+ emoji or 15% share)", (emoji_count >= 3) | (emoji_share >= 0.15), truth, predicted)
     print("Per-video/source slice:")
     for group in sorted(set(groups)):
         mask = np.asarray([value == group for value in groups])
