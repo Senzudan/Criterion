@@ -39,7 +39,7 @@ RECORD_FIELDS = {
     "self_review",
 }
 SELF_REVIEW_FIELDS = {"method", "status", "outcome", "note"}
-RATIONALE_URL = re.compile(r"(?:https?://|www\\.)|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", re.IGNORECASE)
+RATIONALE_URL = re.compile(r"(?:https?://|www\.)|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}", re.IGNORECASE)
 
 
 def validate(data_dir: Path = HERE) -> dict[str, Any]:
