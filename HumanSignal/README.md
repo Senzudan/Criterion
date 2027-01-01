@@ -45,6 +45,10 @@ Load extension/.output/chrome-mv3 as an unpacked extension in Chrome. Live YouTu
 
 Open the repository's static portal and choose Research → Open local annotation workbench. It reads a local rights-cleared CSV in the current browser tab, supports Spam / Benign / Unsure labels and exports labelled rows only when requested. No comment body is uploaded or auto-saved. The workbench ignores extra author-related CSV columns and exports the text as Base64 for spreadsheet safety.
 
+## Compact dataset
+
+The extension bundles only a versioned pattern vocabulary capped at 2 KiB serialized. The 32-row, 8 KiB-capped synthetic evaluation fixture lives outside the extension build; it contains no real comments or author metadata and is not a benchmark or training corpus. See evaluation/README.md.
+
 ## Research baseline
 
 The offline research classifier is in research/train_classifier.py. It uses character TF-IDF n-grams, emoji/structure features, Logistic Regression and GroupKFold by video/source. It requires a reviewed rights-cleared local CSV and does not download comments or export a model. Read research/README.md and docs/DATA_AND_EVALUATION.md first.

@@ -43,4 +43,10 @@ Do not tune on held-out test data. Do not claim human authenticity or AI authors
 
 ## Rights and retention
 
-The research classifier has no downloader. For YouTube API Clients, the default policy generally prohibits deriving new metrics from API Data and requires covered comment text to be refreshed or deleted within 30 days. A separate amendment permits only specified additional metrics for audited developers whose analytics use case has been accepted; comment text remains on the 30-day rule even when the amendment applies. Do not assume Criterion's spam, campaign or ML features qualify. The --rights-cleared flag is an operator acknowledgement, not permission or a YouTube approval. Keep raw corpora private and follow the terms, rights, privacy review and documented retention/deletion rules for each source.
+The research classifier has no downloader. For YouTube API Clients, the default policy generally prohibits deriving new metrics from API Data and requires covered comment text to be refreshed or deleted within 30 days. A separate amendment permits only specified additional metrics for audited developers whose analytics use case has been accepted; comment text remains on the 30-day rule even when the amendment applies. Do not assume Criterion's spam, campaign or ML features qualify. The --rights-cleared flag is an operator acknowledgement, not permission or a YouTube approval.
+
+## Compact extension data pack
+
+The extension bundles only a versioned vocabulary of promotional phrases, financial terms, action terms, contact methods and a narrow confusable-character map. Its serialized data has a hard ceiling of 2 KiB and is compiled into a few matchers once at module load. It contains no comment examples, URLs, usernames or channel data.
+
+The 32-row synthetic fixture in HumanSignal/evaluation is outside the extension build, capped at 8 KiB, and is not training data or a real-world benchmark. Keep raw corpora private and follow the terms, rights, privacy review and documented retention/deletion rules for each source.
