@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7f4">
+  <meta name="description" content="Criterion — clear, explainable tools for healthier comment reading.">
+  <title>Criterion — Make comment sections worth reading</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/criterion-mark.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#overview" aria-label="Criterion home">
+      <img src="./assets/criterion-mark.svg" alt="" width="34" height="34">
+      <span>Criterion</span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary navigation">
+      <a href="#projects" data-route="projects">Projects</a>
+      <a href="#wiki" data-route="wiki">Wiki</a>
+      <a href="#research" data-route="research">Research</a>
+      <a href="#about" data-route="about">About</a>
+    </nav>
+    <a class="topbar-link" href="https://github.com/Senzudan/Criterion" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <button class="mobile-nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+  </header>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="#projects" data-route="projects">Projects</a>
+    <a href="#wiki" data-route="wiki">Wiki</a>
+    <a href="#research" data-route="research">Research</a>
+    <a href="#about" data-route="about">About</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <div id="app" aria-live="polite"></div>
+  </main>
+  <footer class="footer">
+    <div class="footer-brand"><img src="./assets/criterion-mark.svg" alt="" width="22" height="22"><strong>Criterion</strong></div>
+    <p>Bring the human internet back. Build tools that explain themselves.</p>
+    <div class="footer-links">
+      <a href="#wiki/privacy">Privacy & platform policy</a>
+      <a href="https://github.com/Senzudan/Criterion" target="_blank" rel="noreferrer">Source repository ↗</a>
+    </div>
+  </footer>
+</body>
+</html>
