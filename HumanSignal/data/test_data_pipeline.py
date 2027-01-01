@@ -11,6 +11,7 @@ from merge_reviewers import cohen_kappa, merge_exports
 from prepare_adjudication_queue import prepare_queue
 from apply_adjudication import apply_adjudication
 from validate_dataset import validate
+from validate_ai_annotations import validate as validate_ai_annotations
 
 
 class DataPipelineTests(unittest.TestCase):
@@ -245,6 +246,14 @@ class DataPipelineTests(unittest.TestCase):
         self.assertEqual(summary["queue_rows"], 120)
         self.assertEqual(summary["excluded_rows"], 3)
         self.assertEqual(summary["scoring_eligible_rows"], 863)
+
+    def test_ai_provisional_annotations_cover_the_exact_queue(self):
+        summary = validate_ai_annotations(Path(__file__).parent)
+        self.assertEqual(summary["queue_rows"], 120)
+        self.assertEqual(summary["annotation_rows"], 120)
+        self.assertEqual(summary["label_counts"], {"Benign": 63, "Spam": 40, "Unsure": 17})
+        self.assertEqual(summary["independent_reviewers"], 0)
+        self.assertFalse(summary["ground_truth"])
 
 
     def test_queue_safety_screen_withholds_ineligible_content(self):
