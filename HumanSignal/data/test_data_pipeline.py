@@ -286,7 +286,7 @@ class DataPipelineTests(unittest.TestCase):
                 "A prank involving pouring a bucket of ice water over strangers"
             )
         )
-        self.assertTrue(contains_queue_safety_exclusion("A comment about wiping someone from the face of earth"))
+        self.assertTrue(contains_queue_safety_exclusion("A comment about whiping someone from the face of earth"))
 
     def test_merge_rejects_partial_exports_when_queue_argument_is_omitted(self):
         queue_path = Path(__file__).with_name("review_queue.csv")
