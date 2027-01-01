@@ -37,9 +37,9 @@ Criterion's heuristic requires either financial wording + ticker-like code + cal
 
 ## Platform and data-use boundary
 
-The uploaded collector uses YouTube Data API v3 and derives emoji/repetition metrics. Current YouTube API Services Developer Policies restrict API-client handling and use of API Data, including covered storage/deletion requirements and creation of derived data/metrics. Keep that collector paused until the exact use is reviewed and permitted.
+The uploaded collector uses YouTube Data API v3 and derives emoji/repetition metrics. The current default API policy limits covered comment-text retention to 30 calendar days before deletion or refresh and generally prohibits API Clients from using API Data to create new/derived data or metrics. YouTube now publishes a separate conditional amendment for specific additional metrics: an audited developer with an accepted analytics use case must apply for and accept that amendment. The approved examples include selected analytics, content tags and viewer sentiment; they are not blanket permission for arbitrary model training or Criterion's custom spam/campaign metrics. Even under the amendment, comment text and other non-statistical content remain subject to the 30-day refresh/delete rule. Keep the collector paused until YouTube has confirmed that this exact use case qualifies and all required audit/amendment steps are complete.
 
-Those clauses govern API Clients and API Data. Criterion's extension does not call the YouTube Data API, but reading/modifying a YouTube page still needs separate review under YouTube Terms and browser-store requirements. Chrome Web Store policy changes were published July 1 2026 and took effect August 1 2026. Keep user-data handling necessary for the disclosed purpose with appropriate disclosure and consent.
+The restrictions on scraping YouTube Applications and modifying their interfaces are written for API Clients. Criterion's current extension does not call the YouTube Data API, so we should not describe it as an API Client solely because it reads an ordinary page. That distinction does not establish permission: review YouTube's general Terms and browser-store policies separately before public distribution. The current API policy pages and amendment are linked below.
 
 The commentThreads.list endpoint is a paginated retrieval interface, not a spam-labelled corpus. Do not rely on the deprecated likelySpam moderationStatus as a label source.
 
@@ -52,6 +52,8 @@ The commentThreads.list endpoint is a paginated retrieval interface, not a spam-
 ## References
 
 - YouTube API policies: https://developers.google.com/youtube/terms/developer-policies
+- Additional policies for approved derived metrics: https://developers.google.com/youtube/terms/derived-metrics-policy
+- YouTube API audit and quota extension form: https://support.google.com/youtube/contact/yt_api_form
 - YouTube commentThreads.list: https://developers.google.com/youtube/data/reference/rest/v3/commentThreads/list
 - Chrome Web Store policy updates: https://developer.chrome.com/blog/cws-policy-updates-2026
 - YTCommentVerse paper: https://arxiv.org/html/2509.11057

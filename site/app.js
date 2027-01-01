@@ -254,7 +254,7 @@ function renderResearch(root){
   root.append(lab);
 
   const notice=el("div","notice");
-  notice.textContent="Do not import a dataset just because it is publicly downloadable. YTCommentVerse has a paper/deposit licence discrepancy and was collected with custom web scrapers. The Indonesian emoji corpus has non-commercial annotation data and platform terms still apply to comment text. The uploaded YouTube API collector remains paused pending separate policy review.";
+  notice.textContent="Do not import a dataset just because it is publicly downloadable. YTCommentVerse has a paper/deposit licence discrepancy and was collected with custom web scrapers. The Indonesian emoji corpus has non-commercial annotation data and platform terms still apply to comment text. YouTube's default API rules restrict derived metrics and require covered comment text to be refreshed or deleted within 30 days; a separate amendment allows only specific metrics for audited, approved analytics use cases. That is not blanket permission for Criterion's spam or ML features. The uploaded API collector remains paused pending review.";
   root.append(notice);
 
   root.append(sectionHeading("Dataset fit","What each source can actually teach us","No single source in this review supplies a recent, independently human-labelled YouTube spam corpus with an emoji-rich benign split."));

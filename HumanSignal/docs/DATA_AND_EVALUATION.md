@@ -43,4 +43,4 @@ Do not tune on held-out test data. Do not claim human authenticity or AI authors
 
 ## Rights and retention
 
-The research classifier has no downloader. API-derived data is not automatically approved for training or derived features. The --rights-cleared flag is an operator acknowledgement, not permission. Keep raw corpora private and follow source terms, legal review and documented retention/deletion schedules.
+The research classifier has no downloader. For YouTube API Clients, the default policy generally prohibits deriving new metrics from API Data and requires covered comment text to be refreshed or deleted within 30 days. A separate amendment permits only specified additional metrics for audited developers whose analytics use case has been accepted; comment text remains on the 30-day rule even when the amendment applies. Do not assume Criterion's spam, campaign or ML features qualify. The --rights-cleared flag is an operator acknowledgement, not permission or a YouTube approval. Keep raw corpora private and follow the terms, rights, privacy review and documented retention/deletion rules for each source.
