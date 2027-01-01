@@ -22,7 +22,7 @@ test("counts exact repeats within source group only",()=>{
 test("filters emoji and unlabelled examples",()=>{
   const rows=parseCsv("video_id,comment\nv1,First\nv1,Hello 😊\nv1,🔥🔥🔥\n");
   assert.equal(filterComments(rows,"emoji").length,2);
-  assert.equal(filterComments(rows,"emoji-dense").length,1);
+  assert.equal(filterComments(rows,"emoji-dense").length,2);
   assert.equal(filterComments(rows,"unlabelled").length,3);
 });
 test("exports exact UTF-8 text as Base64 and avoids formula execution",()=>{

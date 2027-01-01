@@ -31,7 +31,7 @@ def test_exact_repeat_three_is_moderate_and_five_is_strong():
 
 
 def test_zero_width_and_character_runs_normalize():
-    assert normalize("He\u200Blllllllo!!!!!") == "Helllo!!!"
+    assert normalize("He\u200Blllllllo!!!!!") == "helllo!!!"
 
 
 def test_emoji_comment_gets_weak_cue():

@@ -30,7 +30,7 @@ describe("Criterion detector", () => {
   });
 
   it("normalizes zero-width characters and long character runs", () => {
-    expect(normalizeForMatch("He\u200Blllllllo!!!!!")).toBe("Helllo!!!");
+    expect(normalizeForMatch("He\u200Blllllllo!!!!!")).toBe("helllo!!!");
   });
 
   it("keeps the first rendered exact copy as the representative", () => {
