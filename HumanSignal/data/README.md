@@ -21,7 +21,7 @@ Each record keeps the original source label separate from the review label. Do n
 
 review_queue.csv contains 120 previously unaudited comments sampled from the original training portion, balanced across the two source groups and both original labels. No source labels are included in the CSV. The upstream labels are public, so this is not cryptographically blinded; reviewers must not look them up.
 
-Give the exact same CSV independently to two reviewers. They should not discuss or reveal their labels until both exports are complete.
+Give the exact same CSV independently to two reviewers. They should not discuss or reveal their labels until both exports are complete. The repository also contains a separate provisional AI annotation file for this queue, so reviewers with repository access must finish and export their own labels before opening that file. The merge tool cannot verify that the two exports came from distinct people.
 
 1. Open site/research-lab/index.html in a browser.
 2. Import HumanSignal/data/review_queue.csv.
@@ -34,7 +34,7 @@ Give the exact same CSV independently to two reviewers. They should not discuss 
          --reviewer-b labels/reviewer-b.csv \
          --output labels/merged.csv
 
-The merge reports observed agreement and three-label Cohen's kappa. Disagreements are marked for a third-person adjudication; do not auto-resolve them by majority vote when only two reviewers exist.
+The merge reports observed agreement and three-label Cohen's kappa between the submitted exports. It enforces full queue coverage and valid reason tags, but it cannot verify reviewer identities or independence. Disagreements are marked for a third-person adjudication; do not auto-resolve them by majority vote when only two reviewers exist.
 
 6. Prepare only the disagreement rows for the third reviewer:
 
