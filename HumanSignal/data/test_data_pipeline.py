@@ -98,14 +98,19 @@ class DataPipelineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             first = Path(folder) / "a.csv"
             second = Path(folder) / "b.csv"
+            queue = Path(folder) / "queue.csv"
             text = base64.b64encode("same comment".encode()).decode()
             header = ["row_index","source_group","language","label","reasons","comment_text_base64"]
+            with queue.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["item_id", "source_group", "language", "content"])
+                writer.writerow(["review-001", "Psy", "en", "same comment"])
             for path, label in ((first,"Spam"),(second,"Benign")):
                 with path.open("w",encoding="utf-8",newline="") as handle:
                     writer = csv.writer(handle)
                     writer.writerow(header)
                     writer.writerow(["1","Psy","en",label,"ordinary_discussion",text])
-            merged, summary = merge_exports(first, second)
+            merged, summary = merge_exports(first, second, queue_path=queue)
             self.assertEqual(len(merged), 1)
             self.assertTrue(merged[0]["needs_adjudication"])
             self.assertEqual(summary["adjudication_required"], 1)
